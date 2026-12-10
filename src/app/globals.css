@@ -1,26 +1,80 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Ridgeline brand theme.
+ *
+ * Brand tokens: Oxford Blue (primary, dark surfaces), Rust (accent, calls to
+ * action, losses), Fern Green (positive, gains), Ash Grey (borders, muted
+ * surfaces). Use these names (bg-oxford, text-rust, border-ash…) in new code.
+ *
+ * The default zinc / emerald / red palettes are also remapped onto brand-derived
+ * scales, so the existing pages pick up the brand without rewriting every class:
+ *   zinc    → Oxford-tinted neutrals (zinc-300 = Ash Grey, zinc-900 = Oxford Blue)
+ *   emerald → Fern Green (gains)
+ *   red     → Rust (losses, errors)
+ *   indigo  → Rust (legacy accent)
+ *
+ * The Hub is light-only, matching the marketing site, so `dark:` utilities are
+ * bound to a `.dark` class the app never sets. That keeps them inert.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@theme {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-oxford: #01172f;
+  --color-oxford-800: #0b2742;
+  --color-oxford-700: #1c3753;
+  --color-rust: #af4319;
+  --color-rust-700: #8e3614;
+  --color-rust-50: #fbf1ec;
+  --color-fern: #65743a;
+  --color-fern-50: #f2f4ec;
+  --color-ash: #bac1b8;
+  --color-ash-100: #eef0ec;
+  --color-paper: #f7f8f6;
+
+  --color-zinc-50: #f7f8f6;
+  --color-zinc-100: #eef0ec;
+  --color-zinc-200: #dde1da;
+  --color-zinc-300: #bac1b8;
+  --color-zinc-400: #949c95;
+  --color-zinc-500: #67717a;
+  --color-zinc-600: #4c5864;
+  --color-zinc-700: #33424f;
+  --color-zinc-800: #1c3753;
+  --color-zinc-900: #01172f;
+  --color-zinc-950: #000e1f;
+
+  --color-emerald-50: #f2f4ec;
+  --color-emerald-100: #e3e8d5;
+  --color-emerald-200: #ccd5b3;
+  --color-emerald-300: #a9b781;
+  --color-emerald-400: #84955a;
+  --color-emerald-500: #74844a;
+  --color-emerald-600: #65743a;
+  --color-emerald-700: #525f2f;
+  --color-emerald-800: #3f4924;
+  --color-emerald-900: #2e351a;
+  --color-emerald-950: #1c2010;
+
+  --color-red-50: #fbf1ec;
+  --color-red-100: #f6dfd3;
+  --color-red-200: #ecbda6;
+  --color-red-300: #df9472;
+  --color-red-400: #cf6a40;
+  --color-red-500: #bf5424;
+  --color-red-600: #af4319;
+  --color-red-700: #8e3614;
+  --color-red-800: #6c2a10;
+  --color-red-900: #4b1d0b;
+  --color-red-950: #2c1106;
+
+  --color-indigo-400: #cf6a40;
+  --color-indigo-500: #af4319;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-oxford);
 }

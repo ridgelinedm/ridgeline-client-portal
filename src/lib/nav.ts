@@ -1,0 +1,54 @@
+import type { NavSection } from "@/components/shell/SideNav";
+
+const agencySection = (extra: NavSection["items"] = []): NavSection => ({
+  heading: "Agency",
+  items: [
+    { label: "All clients", href: "/admin", icon: "clients", exact: true },
+    { label: "Add client", href: "/admin/onboarding", icon: "onboarding" },
+    ...extra,
+  ],
+});
+
+// Left nav for a client workspace. Agency admins also get the agency links
+// and a shortcut to this client's dashboard layout editor.
+export function workspaceNav(slug: string, isAdmin: boolean): NavSection[] {
+  const base = `/${slug}`;
+  const sections: NavSection[] = [
+    {
+      items: [
+        { label: "Overview", href: base, icon: "overview", exact: true },
+        {
+          label: "Reporting",
+          href: `${base}/explore/queries`,
+          icon: "reporting",
+          match: [`${base}/explore`, `${base}/reporting`],
+          children: [
+            { label: "Queries", href: `${base}/explore/queries` },
+            { label: "Pages", href: `${base}/explore/pages` },
+          ],
+        },
+        { label: "Local", href: `${base}/local`, icon: "local", soon: true },
+        { label: "Files", href: `${base}/files`, icon: "files", soon: true },
+        {
+          label: "Proposals & Agreements",
+          href: `${base}/agreements`,
+          icon: "agreements",
+          soon: true,
+        },
+        { label: "Billing", href: `${base}/billing`, icon: "billing", soon: true },
+      ],
+    },
+  ];
+  if (isAdmin) {
+    sections.push(
+      agencySection([
+        { label: "Edit layout", href: `/admin/${slug}/layout`, icon: "layout" },
+      ]),
+    );
+  }
+  return sections;
+}
+
+export function adminNav(): NavSection[] {
+  return [agencySection()];
+}

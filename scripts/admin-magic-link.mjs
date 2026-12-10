@@ -1,5 +1,7 @@
 // Generate a magic-link URL via Supabase admin API, bypassing email + rate limits.
-// Usage: node scripts/admin-magic-link.mjs <email>
+// Usage: node scripts/admin-magic-link.mjs <email> [redirectUrl]
+// redirectUrl defaults to the Hub; it must be in Supabase Auth's allowed
+// redirect URLs (e.g. http://localhost:3000/ for local dev).
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
@@ -15,7 +17,7 @@ const env = Object.fromEntries(
 
 const email = process.argv[2];
 if (!email) {
-  console.error("Usage: node scripts/admin-magic-link.mjs <email>");
+  console.error("Usage: node scripts/admin-magic-link.mjs <email> [redirectUrl]");
   process.exit(1);
 }
 
@@ -29,7 +31,7 @@ const { data, error } = await supabase.auth.admin.generateLink({
   type: "magiclink",
   email,
   options: {
-    redirectTo: "https://ridgeline-client-portal.vercel.app/",
+    redirectTo: process.argv[3] ?? "https://hub.ridgelinedigitalmarketing.com/",
   },
 });
 

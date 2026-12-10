@@ -1,8 +1,9 @@
-# Ridgeline Client Portal
+# Ridgeline Client Hub
 
-Self-serve reporting dashboard for Ridgeline clients. Pulls data from Google
-Search Console, GA4, Google Business Profile, and Ahrefs into a single
-white-labeled view per client.
+The sign-in area for Ridgeline Digital Marketing clients, at
+https://hub.ridgelinedigitalmarketing.com. Search reporting from Google Search
+Console, GA4, and Ahrefs today, with local SEO, files, proposals and
+agreements, and billing on the way (see `docs/CLIENT-HUB-PLAN.md`).
 
 ## Stack
 - **Next.js** (App Router) on Vercel

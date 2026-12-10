@@ -129,7 +129,7 @@ export default async function AdminGrid(props: {
       id: w.id as string,
       slug: w.slug as string,
       name: w.name as string,
-      color: (w.primary_color as string | null) ?? "#6366f1",
+      color: (w.primary_color as string | null) ?? "#1c3753",
       tags: (w.tags as string[] | null) ?? [],
       clicks: series.reduce((a, r) => a + r.clicks, 0),
       impressions: series.reduce((a, r) => a + r.impressions, 0),
@@ -298,7 +298,7 @@ export default async function AdminGrid(props: {
                   </span>
                 </div>
                 <div className="mt-3">
-                  <Sparkline data={c.spark} color={c.color} />
+                  <Sparkline data={c.spark} />
                 </div>
                 {c.tags.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">

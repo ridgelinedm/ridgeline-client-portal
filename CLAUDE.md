@@ -10,9 +10,11 @@ This repo uses Next.js 16 (App Router, React 19). It has breaking changes from o
 
 ## What this is
 
-Ridgeline Client Portal — a white-labeled, multi-tenant SEO analytics dashboard for Ridgeline Digital Marketing's agency clients. Each client (workspace) sees their own metrics pulled daily from Google Search Console, GA4, and Ahrefs into a unified read-only dashboard. Clients sign in via Supabase magic-link auth and only see their own workspace's data, enforced by Postgres RLS.
+Ridgeline **Client Hub** (formerly "Client Portal"): the sign-in area for Ridgeline Digital Marketing's clients at **https://hub.ridgelinedigitalmarketing.com**, linked from the marketing site. Each client (workspace) sees their own search metrics, pulled daily from Google Search Console, GA4, and Ahrefs. Local SEO, files, proposals and agreements, and billing are being added in phases: the roadmap is `docs/CLIENT-HUB-PLAN.md`. Clients sign in by emailed link (Supabase Auth) and only see their own workspace's data, enforced by Postgres RLS.
 
-Repo on GitHub: `ridgelinedm/ridgeline-client-portal`. Deploys to Vercel. **Deployment is the current pain point — see the Deployment section below.**
+Repo on GitHub: `ridgelinedm/ridgeline-client-portal` (the repo name predates the rename). Deploys to Vercel from `main`.
+
+**UI copy rules**: Ridgeline is a one-person business, so never imply a team ("our team", "we'll have someone…"); prefer "I" or neutral product wording. Use the Oxford comma. Avoid "X, not Y" framing, and never call the work easy or quick.
 
 ## Stack
 
@@ -20,7 +22,7 @@ Repo on GitHub: `ridgelinedm/ridgeline-client-portal`. Deploys to Vercel. **Depl
 - **Auth + DB**: Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
 - **Connectors**: `googleapis` (GSC + GA4), raw `fetch` (Ahrefs)
 - **Validation**: zod
-- **UI**: Tailwind 4 (PostCSS plugin), recharts, lucide-react
+- **UI**: Tailwind 4 (PostCSS plugin), recharts, lucide-react, DM Sans via `next/font`
 - **Scheduling**: Vercel Cron
 
 ## Commands
@@ -45,19 +47,24 @@ npm run lint   # eslint via eslint-config-next
 
 **RLS bypass for the cron job + agency admin.** The cron and agency-admin paths use `SUPABASE_SERVICE_ROLE_KEY` (via `src/lib/supabase/admin.ts`) to read across all workspaces regardless of who initiated the request. RLS is **not** widened for admins — cross-workspace reads go through the service-role client *after* a hard gate. Every agency-admin path MUST gate before using the admin client: pages (`src/app/admin/*`) call `requireAgencyAdmin()`, JSON routes (`src/app/api/admin/*`) call `isAgencyAdminRequest()` (accepts an admin session OR the `CRON_SECRET` bearer) — both in `src/lib/auth/admin.ts`. Cron paths (`/api/cron/*`) are gated by `CRON_SECRET`. This key must never reach the browser. Audit any new code path touching the admin client (the authorized-importer list is in `src/lib/supabase/admin.ts`).
 
+**Brand + shell.** Theme tokens live in `src/app/globals.css`: `oxford` `#01172F`, `rust` `#AF4319`, `fern` `#65743A`, `ash` `#BAC1B8` (use `bg-oxford`, `text-rust`, etc. in new code; literal values for charts are in `src/lib/brand.ts`). The default `zinc`/`emerald`/`red` palettes are **remapped** onto brand scales (zinc = Oxford-tinted neutrals, emerald = Fern, red = Rust), so older pages pick up the brand without class rewrites. The app is light-only: `dark:` utilities are bound to a `.dark` class that is never set. Charts use Oxford for lines, Fern for gains, and Rust for losses; a client's `primary_color` is only used for their logo swatch. Every signed-in page renders inside `AppShell` (`src/components/shell/`): an Oxford sidebar with the Ridgeline logo, the client's badge (their `logo_url` or swatch), and the nav defined in `src/lib/nav.ts`. `src/app/[workspace]/layout.tsx` wraps client pages (Overview, Reporting → Queries/Pages, and "coming soon" placeholders for Local, Files, Proposals & Agreements, and Billing); `src/app/admin/layout.tsx` wraps the agency pages.
+
+**Sign-in.** `/login` sends an email link with `shouldCreateUser: false` (only invited users can sign in; invites come from `/api/admin/workspaces`). Two landing routes: `/auth/confirm` (token-hash `verifyOtp`, used by the branded templates in `supabase/templates/`, works on any device, and is the only route that handles invites) and `/auth/callback` (PKCE `?code=`, used by Supabase's default templates). `/auth/signout` is POST-only.
+
 **Routing**: App Router. `src/app/layout.tsx` → `page.tsx` (workspace list or redirect to default) → `src/app/[workspace]/page.tsx` (dashboard). Workspace page exports `dynamic = "force-dynamic"` — do not try to statically generate it; data is per-user and lives behind RLS. Public routes (allowed without auth) live in `src/proxy.ts` (Next.js 16 renamed `middleware` → `proxy`): `/login`, `/auth/*`, `/api/cron/*`, `/api/admin/*`, `/api/auth/*`. (`/api/admin/*` is past the proxy but self-gated by `isAgencyAdminRequest()`; the `/admin/*` *pages* stay behind proxy auth.)
 
 ## Deployment
 
-The user got stuck deploying this to Vercel. Likely causes to check first when resuming:
+Live and healthy on Vercel (Hobby plan), auto-deploying from `main`. Production domain `hub.ridgelinedigitalmarketing.com`, live once the steps in `docs/HUB-DOMAIN-SETUP.md` are done (CNAME `hub` → Vercel on Cloudflare, DNS only); `ridgeline-client-portal.vercel.app` keeps working.
 
-1. **All env vars set in Vercel project settings.** Every var in `.env.example` must be present in the Vercel project — both `NEXT_PUBLIC_*` (browser-safe) and the server-only secrets. Missing `CRON_SECRET` → cron returns 401. Missing `SUPABASE_SERVICE_ROLE_KEY` → cron 500. Missing Google vars → connectors fail silently per-workspace, no build error.
-2. **`SUPABASE_SERVICE_ROLE_KEY` server-only.** Referenced only via `src/lib/supabase/admin.ts`, imported by the cron refresh route (`src/app/api/cron/refresh`) and the agency-admin paths (`src/app/admin/*`, `src/app/api/admin/*`) — see the authorized-importer list in `admin.ts`. If it's read from a client component or a page rendered client-side, Next.js will refuse to build it.
-3. **Google refresh token validity.** `GOOGLE_REFRESH_TOKEN` is long-lived but can be revoked. No retry/recovery logic in the cron path — fail mode is silent.
-4. **Daily refresh is driven by GitHub Actions, not Vercel Cron.** The project is on Hobby, where Vercel ignores the `crons` block in `vercel.json`. `.github/workflows/cron.yml` hits `GET /api/cron/refresh` daily with `Authorization: Bearer ${CRON_SECRET}` (set `CRON_SECRET` + `APP_URL` as repo secrets). The cron loops all workspaces in-process (`src/lib/jobs/pulls.ts`), then writes the `workspace_daily_series` grid rollup + `workspace_health_daily`. It's a single sequential loop under a 60s budget — fine for a handful of clients; per-workspace fan-out is the scaling path if the client count grows. `vercel.json` is kept so native Vercel Cron "just works" if the project later upgrades to Pro.
-5. **No build-time env access** is currently required, so `next build` should not fail purely on missing secrets. If it does, something has been added that reads `process.env.*` at module top-level during build — look for that.
+1. **Daily refresh is driven by Vercel Cron**, from the `crons` block in `vercel.json` (09:00 UTC; Hobby allows one daily cron, and runs land around 09:08). Vercel sends `Authorization: Bearer ${CRON_SECRET}` automatically. The route logs `[cron/refresh] triggered by <user-agent>`, so the Vercel function logs confirm the caller. This is the **only** scheduler: `.github/workflows/cron.yml` used to be one, but GitHub disabled its schedule after 60 days of repo inactivity (last run 2026-08-05) and it's now `workflow_dispatch` only, for forcing a refresh by hand. Don't add a second schedule: it would double-pull.
+2. **What the cron does**: loops all workspaces in-process (`src/lib/jobs/pulls.ts`), re-pulling a rolling 7-day window (upserts are idempotent, so a missed day self-heals), then writes the `workspace_daily_series` grid rollup and `workspace_health_daily`. It's a single sequential loop under a 60s budget (`maxDuration = 60`), fine for a handful of clients. Per-workspace fan-out is the scaling path if the client count grows.
+3. **Env vars** must all be set in Vercel (Production). Missing `CRON_SECRET` → cron 401. Missing `SUPABASE_SERVICE_ROLE_KEY` → cron 500. Missing Google vars → connectors fail per workspace, with no build error. Preview env vars are not set.
+4. **`SUPABASE_SERVICE_ROLE_KEY` is server-only**, read only via `src/lib/supabase/admin.ts` (see its authorized-importer list).
+5. **Google refresh token** (`GOOGLE_REFRESH_TOKEN`) is long-lived but can be revoked. There's no retry/recovery or alerting in the cron path, so failures are silent.
+6. **No build-time env access** is required, so `next build` shouldn't fail on missing secrets. If it does, something reads `process.env.*` at module top level.
 
-`next.config.ts` is empty. `vercel.json` only configures the cron schedule. No edge runtime declarations anywhere.
+`next.config.ts` is empty. No edge runtime declarations anywhere.
 
 ## Env vars
 

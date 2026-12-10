@@ -1,6 +1,7 @@
 "use client";
 
 import { Area, AreaChart, ResponsiveContainer, YAxis } from "recharts";
+import { BRAND } from "@/lib/brand";
 
 export type SparkPoint = { date: string; value: number };
 
@@ -8,7 +9,7 @@ export type SparkPoint = { date: string; value: number };
 // tooltip, just the shape. First (and so far only) recharts usage in the app.
 export function Sparkline({
   data,
-  color = "#6366f1",
+  color = BRAND.oxford,
   height = 44,
 }: {
   data: SparkPoint[];

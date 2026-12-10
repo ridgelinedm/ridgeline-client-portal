@@ -27,7 +27,7 @@ export default async function Home() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-2xl font-semibold tracking-tight">Your dashboards</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Your Client Hub workspaces</h1>
       <ul className="mt-8 grid gap-3">
         {(memberships ?? []).map((m, i) => {
           const w = m.workspace as unknown as { slug: string; name: string };
@@ -44,7 +44,7 @@ export default async function Home() {
         })}
         {!memberships?.length && (
           <li className="text-sm text-zinc-500">
-            No workspaces yet — your account manager will add you to one.
+            Your account isn’t linked to a client workspace yet. Get in touch and I’ll connect it.
           </li>
         )}
       </ul>

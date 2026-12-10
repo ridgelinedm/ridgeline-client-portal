@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -9,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // for admins — cross-workspace reads happen via the service-role client AFTER
 // this gate passes. Therefore: ALWAYS call requireAgencyAdmin() before any
 // createAdminClient() usage on an admin path. Non-admins are bounced to their
-// own portal at "/".
+// own home page at "/".
 export async function requireAgencyAdmin() {
   const supabase = await createClient();
   const {
@@ -29,7 +30,9 @@ export async function requireAgencyAdmin() {
 
 // Non-redirecting check, for places that branch on admin status (e.g. the home
 // page deciding whether to send the user to /admin).
-export async function isAgencyAdmin(): Promise<boolean> {
+// Wrapped in React cache() so the layout and the page share one lookup per
+// request.
+export const isAgencyAdmin = cache(async (): Promise<boolean> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -42,7 +45,7 @@ export async function isAgencyAdmin(): Promise<boolean> {
     .eq("user_id", user.id)
     .maybeSingle();
   return Boolean(row);
-}
+});
 
 // Admin gate for JSON API routes (returns a boolean instead of redirecting).
 // Accepts an agency-admin session OR the cron secret for server-to-server calls.
