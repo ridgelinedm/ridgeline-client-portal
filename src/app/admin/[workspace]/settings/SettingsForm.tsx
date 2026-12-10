@@ -133,10 +133,10 @@ export function SettingsForm({
 
       <Section title="Search Console bulk export (BigQuery)">
         <Field label="Google Cloud project ID" hint="the project picked in GSC → Settings → Bulk data export">
-          <input value={f.bq_project} onChange={(e) => set("bq_project", e.target.value.trim())} placeholder="ridgeline-gsc-export" className={inputCls} />
+          <input value={f.bq_project} onChange={(e) => set("bq_project", e.target.value.trim())} placeholder="my-gsc-export" className={inputCls} />
         </Field>
         <Field label="Dataset" hint="e.g. searchconsole_kfit">
-          <input value={f.bq_dataset} onChange={(e) => set("bq_dataset", e.target.value.trim())} placeholder="searchconsole" className={inputCls} />
+          <input value={f.bq_dataset} onChange={(e) => set("bq_dataset", e.target.value.trim())} placeholder="searchconsole_client" className={inputCls} />
         </Field>
         <div className="sm:col-span-2">
           {!bqCredentials && (
@@ -165,7 +165,7 @@ export function SettingsForm({
       <Section title="Branded queries">
         <div className="sm:col-span-2">
           <Field label="Brand pattern" hint="Case-insensitive regular expression for branded queries. Separate variations with |, e.g. ridgeline|ridge line">
-            <input value={f.brand_regex} onChange={(e) => set("brand_regex", e.target.value)} placeholder="ridgeline|ridge line" className={`${inputCls} font-mono`} />
+            <input value={f.brand_regex} onChange={(e) => set("brand_regex", e.target.value)} placeholder="brand|brand name" className={`${inputCls} font-mono`} />
           </Field>
           {regexPreview && <p className="mt-1 text-xs text-zinc-500">{regexPreview}</p>}
         </div>

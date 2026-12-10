@@ -104,7 +104,7 @@ export default async function MonthlyReport(props: { params: Promise<{ workspace
   const title = format(monthStart, "MMMM yyyy");
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10 print:max-w-none print:p-0">
+    <main data-report className="mx-auto max-w-5xl px-6 py-10 print:max-w-none print:p-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex items-center gap-3 text-sm">
           <Link href={`/${slug}/reports`} className="text-zinc-500 hover:text-oxford">

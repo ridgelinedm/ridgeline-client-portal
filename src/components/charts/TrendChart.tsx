@@ -42,6 +42,18 @@ export function TrendChart({
   }
   const hasCompare = points.some((p) => p.compare != null);
   const long = points.length > 0 && points[0].date.slice(0, 4) !== points[points.length - 1].date.slice(0, 4);
+  // Round-number ticks for position (lower is better, axis reversed).
+  let posTicks: number[] | undefined;
+  if (metric === "position") {
+    const vals = points.flatMap((p) => [p.value, p.compare ?? 0]).filter((v) => v > 0);
+    const lo = Math.floor(Math.min(...vals));
+    const hi = Math.ceil(Math.max(...vals));
+    const step = [1, 2, 5, 10, 20, 25, 50].find((s) => (hi - lo) / s <= 5) ?? 100;
+    const first = Math.max(1, Math.floor(lo / step) * step);
+    posTicks = [];
+    for (let t = first; t <= Math.ceil(hi / step) * step; t += step) posTicks.push(t);
+    if (first === 1 && step > 1 && posTicks[1] !== undefined) posTicks = [1, ...posTicks.slice(1)];
+  }
   const tick = (d: string) => format(parseISO(d), long ? "MMM yy" : "MMM d");
 
   return (
@@ -59,12 +71,15 @@ export function TrendChart({
           />
           <YAxis
             reversed={metric === "position"}
-            tickFormatter={(v: number) => fmtMetric(v, metric)}
+            tickFormatter={(v: number) => (metric === "position" ? String(v) : fmtMetric(v, metric))}
             tick={{ fontSize: 11, fill: "#67717a" }}
             tickLine={false}
             axisLine={false}
             width={56}
-            domain={metric === "position" ? ["dataMin", "dataMax"] : [0, "auto"]}
+            allowDecimals={metric === "ctr"}
+            ticks={posTicks}
+            interval={posTicks ? 0 : "preserveEnd"}
+            domain={posTicks ? [posTicks[0], posTicks[posTicks.length - 1]] : [0, "auto"]}
           />
           <Tooltip
             content={({ active, payload }) => {

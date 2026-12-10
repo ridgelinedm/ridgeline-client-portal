@@ -2,7 +2,7 @@ import { requireAgencyAdmin } from "@/lib/auth/admin";
 import { AppShell } from "@/components/shell/AppShell";
 import { adminNav } from "@/lib/nav";
 
-export const metadata = { title: "Agency" };
+export const metadata = { title: { default: "Agency · Client Hub", template: "%s · Client Hub" } };
 
 // Shell for the agency-admin area. Every admin page still calls
 // requireAgencyAdmin() itself; this gate only keeps the nav from rendering

@@ -79,6 +79,13 @@ body {
   color: var(--color-oxford);
 }
 
+/* Paper-width layout applied just before printing (PrintButton), so charts
+   re-measure to fit the page. 7.5in ≈ Letter minus the 12mm margins. */
+html.printing [data-report] {
+  max-width: 7.5in !important;
+  padding: 0 !important;
+}
+
 /* Printing (monthly reports): drop the app chrome and print on white. */
 @media print {
   @page {
