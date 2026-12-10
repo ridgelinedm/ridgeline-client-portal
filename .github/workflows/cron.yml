@@ -1,22 +1,18 @@
-# Daily data refresh.
+# Manual data refresh (on demand only).
 #
-# Vercel ignores vercel.json crons on the Hobby plan, so the daily pull is driven
-# from here instead — a free, scheduled GitHub Actions job that hits the cron
-# dispatcher. The dispatcher fans out to one worker per workspace; every upsert
-# is idempotent and the endpoint re-pulls a rolling 7-day window, so a missed or
-# delayed run self-heals on the next one.
+# The daily pull is triggered by Vercel Cron (vercel.json, 09:00 UTC). This
+# workflow used to be the scheduler, but GitHub disabled its schedule after 60
+# days without repo activity (last scheduled run 2026-08-05) and Vercel Cron
+# kept the data flowing. Keeping two schedulers would double-pull, so this one
+# is now manual only: run it from the Actions tab to force a refresh.
 #
 # Required repository secrets (Settings → Secrets and variables → Actions):
-#   APP_URL      Base URL of the deployment, e.g. https://ridgeline-client-portal.vercel.app
+#   APP_URL      Base URL of the deployment, e.g. https://hub.ridgelinedigitalmarketing.com
 #   CRON_SECRET  Same value as the CRON_SECRET env var in the Vercel project
-#
-# You can also run it on demand from the Actions tab (workflow_dispatch).
 
-name: Daily data refresh
+name: Manual data refresh
 
 on:
-  schedule:
-    - cron: "0 9 * * *" # 09:00 UTC daily (matches vercel.json)
   workflow_dispatch: {}
 
 jobs:

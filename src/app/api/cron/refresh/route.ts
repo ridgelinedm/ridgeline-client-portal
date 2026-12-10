@@ -24,6 +24,9 @@ export async function GET(request: Request) {
   if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  // Records who triggered the run (Vercel Cron sends "vercel-cron/1.0"), so
+  // the scheduler can be confirmed from the function logs.
+  console.log(`[cron/refresh] triggered by ${request.headers.get("user-agent") ?? "unknown"}`);
 
   const supabase = createAdminClient();
   const { data: workspaces, error } = await supabase
