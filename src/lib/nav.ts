@@ -19,12 +19,14 @@ export function workspaceNav(slug: string, isAdmin: boolean): NavSection[] {
         { label: "Overview", href: base, icon: "overview", exact: true },
         {
           label: "Reporting",
-          href: `${base}/explore/queries`,
+          href: `${base}/reporting`,
           icon: "reporting",
-          match: [`${base}/explore`, `${base}/reporting`],
+          match: [`${base}/explore`, `${base}/reports`],
           children: [
+            { label: "Summary", href: `${base}/reporting` },
             { label: "Queries", href: `${base}/explore/queries` },
             { label: "Pages", href: `${base}/explore/pages` },
+            { label: "Monthly reports", href: `${base}/reports` },
           ],
         },
         { label: "Local", href: `${base}/local`, icon: "local", soon: true },
@@ -43,6 +45,7 @@ export function workspaceNav(slug: string, isAdmin: boolean): NavSection[] {
     sections.push(
       agencySection([
         { label: "Edit layout", href: `/admin/${slug}/layout`, icon: "layout" },
+        { label: "Client settings", href: `/admin/${slug}/settings`, icon: "settings" },
       ]),
     );
   }

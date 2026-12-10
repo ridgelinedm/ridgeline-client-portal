@@ -93,7 +93,7 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-screen md:flex">
-      <aside className="hidden w-64 shrink-0 flex-col gap-6 bg-oxford px-4 py-6 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
+      <aside data-shell-chrome className="hidden w-64 shrink-0 flex-col gap-6 bg-oxford px-4 py-6 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
         <div className="px-3">
           <Logo />
         </div>
@@ -104,7 +104,7 @@ export function AppShell({
         <SignOut email={email} />
       </aside>
 
-      <header className="relative flex items-center justify-between bg-oxford px-4 py-3 md:hidden">
+      <header data-shell-chrome className="relative flex items-center justify-between bg-oxford px-4 py-3 md:hidden">
         <Link href="/" aria-label={`Ridgeline ${PRODUCT_NAME} home`}>
           <Image
             src="/brand/ridgeline-logo-white.png"

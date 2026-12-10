@@ -78,3 +78,16 @@ body {
   background: var(--color-paper);
   color: var(--color-oxford);
 }
+
+/* Printing (monthly reports): drop the app chrome and print on white. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  [data-shell-chrome] {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   MapPin,
   Receipt,
+  Settings,
   SlidersHorizontal,
   UserPlus,
   type LucideIcon,
@@ -27,6 +28,7 @@ const ICONS = {
   clients: LayoutGrid,
   onboarding: UserPlus,
   layout: SlidersHorizontal,
+  settings: Settings,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;

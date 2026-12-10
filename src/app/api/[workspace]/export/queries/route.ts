@@ -1,4 +1,5 @@
-import { format, parseISO, subDays, differenceInDays } from "date-fns";
+import { resolveRange, NO_PRIOR } from "@/lib/reporting/range";
+import { bounds, loadSiteSeries } from "@/lib/reporting/data";
 import { agencyScopedClient } from "@/lib/auth/admin";
 import { parseSort } from "@/lib/explore";
 import { toCsv } from "@/lib/csv";
@@ -16,22 +17,17 @@ export async function GET(
   const supabase = await agencyScopedClient();
   const { data: workspace } = await supabase
     .from("workspaces")
-    .select("id, slug")
+    .select("id, slug, brand_regex")
     .eq("slug", slug)
     .maybeSingle();
   if (!workspace) return new Response("not found", { status: 404 });
 
   const url = new URL(request.url);
-  const end = url.searchParams.get("end") || format(new Date(), "yyyy-MM-dd");
-  const start =
-    url.searchParams.get("start") ||
-    format(subDays(parseISO(end), 29), "yyyy-MM-dd");
-  const periodDays = differenceInDays(parseISO(end), parseISO(start)) + 1;
-  const priorEnd = format(subDays(parseISO(start), 1), "yyyy-MM-dd");
-  const priorStart = format(
-    subDays(parseISO(priorEnd), periodDays - 1),
-    "yyyy-MM-dd",
-  );
+  const { earliest, latest } = bounds(await loadSiteSeries(supabase, workspace.id));
+  const range = resolveRange(Object.fromEntries(url.searchParams), latest, earliest);
+  const { start, end } = range;
+  const priorStart = range.cmpStart ?? NO_PRIOR;
+  const priorEnd = range.cmpEnd ?? NO_PRIOR;
   const search = (url.searchParams.get("search") || "").trim();
   const { key, dir } = parseSort(url.searchParams.get("sort"));
 
@@ -46,6 +42,8 @@ export async function GET(
     p_dir: dir,
     p_limit: 1_000_000,
     p_offset: 0,
+    p_brand: url.searchParams.get("brand") || "all",
+    p_brand_regex: workspace.brand_regex,
   });
   if (error) return new Response(error.message, { status: 500 });
 

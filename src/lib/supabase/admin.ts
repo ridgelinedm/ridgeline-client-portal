@@ -5,8 +5,8 @@ import { createClient } from "@supabase/supabase-js";
 //
 // Authorized importers (keep this list current; audit any addition):
 //   - src/app/api/cron/refresh/route.ts   (daily refresh loop)
-//   - src/app/api/admin/*                 (backfill, recompute-health, workspaces)
-//   - src/app/admin/*                     (agency dashboard pages)
+//   - src/app/api/admin/*                 (backfill, recompute-health, workspaces, bigquery/check)
+//   - src/app/admin/*                     (agency dashboard pages, client settings)
 //   - src/lib/auth/admin.ts               (agencyScopedClient — gates on isAgencyAdmin first)
 // Every admin path MUST gate on requireAgencyAdmin()/isAgencyAdminRequest()
 // (src/lib/auth/admin.ts) BEFORE using this client; cron paths are gated by the

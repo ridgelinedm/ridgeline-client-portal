@@ -12,6 +12,7 @@ import {
   track,
   upsertWithWorkspace,
   upsertDailySeries,
+  pullGscBigQuery,
   type ResultRow,
 } from "@/lib/jobs/pulls";
 import { computeHealthRollup } from "@/lib/jobs/health-rollup";
@@ -46,6 +47,8 @@ export async function GET(request: Request) {
     if (ws.gsc_property) {
       await pullGsc(supabase, ws, startDate, today, results);
     }
+    // GSC bulk export (BigQuery), when the workspace has one configured.
+    await pullGscBigQuery(supabase, ws, startDate, today, results);
 
     if (ws.ga4_property_id) {
       await pullGa4(supabase, ws, startDate, today, results);
