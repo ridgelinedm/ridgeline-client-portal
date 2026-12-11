@@ -14,7 +14,7 @@ export default async function ClientSettings(props: { params: Promise<{ workspac
   const admin = createAdminClient();
   const { data: ws } = await admin
     .from("workspaces")
-    .select("id, slug, name, gsc_property, ga4_property_id, ahrefs_domain, logo_url, bq_project, bq_dataset, brand_regex")
+    .select("id, slug, name, gsc_property, ga4_property_id, ahrefs_domain, logo_url, bq_project, bq_dataset, brand_regex, client_uploads_enabled")
     .eq("slug", slug)
     .maybeSingle();
   if (!ws) notFound();
@@ -38,6 +38,7 @@ export default async function ClientSettings(props: { params: Promise<{ workspac
           bq_project: ws.bq_project ?? "",
           bq_dataset: ws.bq_dataset ?? "",
           brand_regex: ws.brand_regex ?? "",
+          client_uploads_enabled: Boolean(ws.client_uploads_enabled),
         }}
         bqCredentials={hasBigQueryCredentials()}
       />

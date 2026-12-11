@@ -1,13 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
 
 // Service-role client. Bypasses RLS — use ONLY in server-side cron jobs and
-// agency-admin paths, never in user-facing requests.
+// agency-admin paths, never in user-facing requests
+// except after an explicit access check (see the file library below).
 //
 // Authorized importers (keep this list current; audit any addition):
 //   - src/app/api/cron/refresh/route.ts   (daily refresh loop)
 //   - src/app/api/admin/*                 (backfill, recompute-health, workspaces, bigquery/check)
 //   - src/app/admin/*                     (agency dashboard pages, client settings)
 //   - src/lib/auth/admin.ts               (agencyScopedClient — gates on isAgencyAdmin first)
+//   - src/lib/files.ts + src/app/api/[workspace]/files/*
+//                                         (file library: Storage signing and writes, only after
+//                                          resolveFilesAccess() confirms membership; mutations
+//                                          other than client uploads also require isAdmin)
 // Every admin path MUST gate on requireAgencyAdmin()/isAgencyAdminRequest()
 // (src/lib/auth/admin.ts) BEFORE using this client; cron paths are gated by the
 // CRON_SECRET bearer.
