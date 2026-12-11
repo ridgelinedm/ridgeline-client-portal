@@ -13,6 +13,10 @@ import { createClient } from "@supabase/supabase-js";
 //                                         (file library: Storage signing and writes, only after
 //                                          resolveFilesAccess() confirms membership; mutations
 //                                          other than client uploads also require isAdmin)
+//   - src/lib/agreements.ts + src/app/api/[workspace]/agreements/* + src/app/[workspace]/agreements/*
+//                                         (proposals/agreements: same gate; create/send/delete
+//                                          require isAdmin, accept/decline/"viewed" require a
+//                                          non-admin member and a non-draft row visible via RLS)
 // Every admin path MUST gate on requireAgencyAdmin()/isAgencyAdminRequest()
 // (src/lib/auth/admin.ts) BEFORE using this client; cron paths are gated by the
 // CRON_SECRET bearer.
