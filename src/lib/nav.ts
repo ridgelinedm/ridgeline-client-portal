@@ -5,6 +5,7 @@ const agencySection = (extra: NavSection["items"] = []): NavSection => ({
   items: [
     { label: "All clients", href: "/admin", icon: "clients", exact: true },
     { label: "Add client", href: "/admin/onboarding", icon: "onboarding" },
+    { label: "Agreements", href: "/admin/agreements", icon: "agreements" },
     ...extra,
   ],
 });
@@ -35,7 +36,6 @@ export function workspaceNav(slug: string, isAdmin: boolean): NavSection[] {
           label: "Proposals & Agreements",
           href: `${base}/agreements`,
           icon: "agreements",
-          soon: true,
         },
         { label: "Billing", href: `${base}/billing`, icon: "billing", soon: true },
       ],
