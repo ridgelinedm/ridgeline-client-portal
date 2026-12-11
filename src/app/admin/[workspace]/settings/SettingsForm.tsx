@@ -13,6 +13,7 @@ type Fields = {
   bq_project: string;
   bq_dataset: string;
   brand_regex: string;
+  client_uploads_enabled: boolean;
 };
 
 const inputCls =
@@ -32,7 +33,7 @@ export function SettingsForm({
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [bq, setBq] = useState<{ busy: boolean; text: string | null; first?: string; last?: string }>({ busy: false, text: null });
-  const set = (k: keyof Fields, v: string) => setF((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof Fields>(k: K, v: Fields[K]) => setF((p) => ({ ...p, [k]: v }));
   const dirty = (Object.keys(f) as (keyof Fields)[]).some((k) => f[k] !== saved[k]);
 
   // Live check against a few sample queries, using JavaScript's regex engine as
@@ -169,6 +170,23 @@ export function SettingsForm({
           </Field>
           {regexPreview && <p className="mt-1 text-xs text-zinc-500">{regexPreview}</p>}
         </div>
+      </Section>
+
+      <Section title="Files">
+        <label className="flex items-start gap-3 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={f.client_uploads_enabled}
+            onChange={(e) => set("client_uploads_enabled", e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-rust"
+          />
+          <span>
+            <span className="font-medium text-oxford">Let this client upload files</span>
+            <span className="mt-0.5 block text-xs text-zinc-500">
+              Adds an “Uploads from you” folder to their Files page. They can upload there and nowhere else, up to 50 MB per file.
+            </span>
+          </span>
+        </label>
       </Section>
 
       <div className="flex items-center gap-3">

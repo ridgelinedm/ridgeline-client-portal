@@ -139,6 +139,7 @@ const patchSchema = z.object({
   ahrefs_domain: nullable,
   logo_url: nullable,
   ...reportingFields,
+  client_uploads_enabled: z.boolean().optional(),
 });
 
 export async function PATCH(request: Request) {
