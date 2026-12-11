@@ -1,11 +1,17 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { differenceInDays, format, parseISO, subDays } from "date-fns";
 import { agencyScopedClient } from "@/lib/auth/admin";
 import { delta, fmtPct } from "@/lib/format";
 import { parseSort, type SortKey, type SortDir } from "@/lib/explore";
+import { compareLabel, makeQs, rangeQuery, resolveRange, NO_PRIOR } from "@/lib/reporting/range";
+import { bounds, loadSiteSeries } from "@/lib/reporting/data";
+import { RangeControls } from "@/components/reporting/RangeControls";
+import { niceDate } from "@/components/reporting/Blocks";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Queries" };
+
+type Params = Record<string, string | undefined>;
 
 const PAGE_SIZE = 100;
 
@@ -31,13 +37,7 @@ function fmtPos(n: number) {
 
 export default async function QueriesExplorer(props: {
   params: Promise<{ workspace: string }>;
-  searchParams: Promise<{
-    start?: string;
-    end?: string;
-    search?: string;
-    sort?: string;
-    page?: string;
-  }>;
+  searchParams: Promise<Params>;
 }) {
   const { workspace: slug } = await props.params;
   const sp = await props.searchParams;
@@ -50,16 +50,16 @@ export default async function QueriesExplorer(props: {
     .maybeSingle();
   if (!workspace) notFound();
 
-  const end = sp.end ?? format(new Date(), "yyyy-MM-dd");
-  const start = sp.start ?? format(subDays(parseISO(end), 29), "yyyy-MM-dd");
-  const periodDays = differenceInDays(parseISO(end), parseISO(start)) + 1;
-  const priorEnd = format(subDays(parseISO(start), 1), "yyyy-MM-dd");
-  const priorStart = format(
-    subDays(parseISO(priorEnd), periodDays - 1),
-    "yyyy-MM-dd",
-  );
+  const { earliest, latest } = bounds(await loadSiteSeries(supabase, workspace.id));
+  const range = resolveRange(sp, latest, earliest);
+  const { start, end } = range;
+  const priorStart = range.cmpStart ?? NO_PRIOR;
+  const priorEnd = range.cmpEnd ?? NO_PRIOR;
+  const showDeltas = range.compare !== "none";
 
   const search = sp.search?.trim() ?? "";
+  const brandRegex = (workspace.brand_regex as string | null) || null;
+  const brand = brandRegex && (sp.brand === "branded" || sp.brand === "nonbranded") ? sp.brand : "all";
   const { key: sortKey, dir: sortDir } = parseSort(sp.sort);
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const offset = (page - 1) * PAGE_SIZE;
@@ -75,6 +75,8 @@ export default async function QueriesExplorer(props: {
     p_dir: sortDir,
     p_limit: PAGE_SIZE,
     p_offset: offset,
+    p_brand: brand,
+    p_brand_regex: brandRegex,
   });
   const rows = (rpcData ?? []) as Row[];
   const total = Number(rows[0]?.total_count ?? 0);
@@ -82,13 +84,9 @@ export default async function QueriesExplorer(props: {
   const firstRow = total === 0 ? 0 : offset + 1;
   const lastRow = Math.min(offset + rows.length, total);
 
-  const baseParams = { start, end, search };
-  const exportQs = makeQs({
-    start,
-    end,
-    search,
-    sort: `${sortKey}_${sortDir}`,
-  });
+  const keep: Params = { search: search || undefined, brand: brand === "all" ? undefined : brand };
+  const baseParams: Params = { ...rangeQuery(range), ...keep };
+  const exportQs = makeQs({ ...baseParams, sort: `${sortKey}_${sortDir}` });
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
@@ -102,7 +100,10 @@ export default async function QueriesExplorer(props: {
           </Link>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Queries</h1>
           <p className="text-sm text-zinc-500">
-            {start} → {end} · vs. {priorStart} → {priorEnd}
+            {niceDate(start)} to {niceDate(end)}
+            {showDeltas && range.cmpStart && range.cmpEnd && (
+              <> · {compareLabel(range)} ({niceDate(range.cmpStart)} to {niceDate(range.cmpEnd)})</>
+            )}
           </p>
         </div>
         <a
@@ -113,40 +114,41 @@ export default async function QueriesExplorer(props: {
         </a>
       </header>
 
-      <form className="mt-6 flex flex-wrap items-end gap-3">
-        <Field label="Start">
-          <input
-            type="date"
-            name="start"
-            defaultValue={start}
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-          />
-        </Field>
-        <Field label="End">
-          <input
-            type="date"
-            name="end"
-            defaultValue={end}
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-          />
-        </Field>
-        <Field label="Search">
+      <div className="mt-6 flex flex-col gap-3">
+        <RangeControls basePath={`/${slug}/explore/queries`} range={range} keep={keep} />
+        <form className="flex flex-wrap items-center gap-2">
+          {Object.entries(rangeQuery(range)).map(([k, v]) => (
+            <input key={k} type="hidden" name={k} value={v} />
+          ))}
+          <input type="hidden" name="sort" value={`${sortKey}_${sortDir}`} />
           <input
             type="search"
             name="search"
             defaultValue={search}
-            placeholder="keyword filter"
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            placeholder="Filter queries"
+            aria-label="Filter queries"
+            className="w-56 rounded-lg border border-ash bg-white px-3 py-1.5 text-sm"
           />
-        </Field>
-        <input type="hidden" name="sort" value={`${sortKey}_${sortDir}`} />
-        <button
-          type="submit"
-          className="rounded border border-zinc-300 bg-zinc-100 px-3 py-1 text-sm hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-        >
-          Apply
-        </button>
-      </form>
+          {brandRegex && (
+            <select
+              name="brand"
+              defaultValue={brand}
+              aria-label="Query type"
+              className="rounded-lg border border-ash bg-white px-2 py-1.5 text-sm"
+            >
+              <option value="all">All queries</option>
+              <option value="branded">Branded</option>
+              <option value="nonbranded">Non-branded</option>
+            </select>
+          )}
+          <button
+            type="submit"
+            className="rounded-lg border border-ash bg-white px-3 py-1.5 text-sm hover:border-oxford"
+          >
+            Apply
+          </button>
+        </form>
+      </div>
 
       <div className="mt-4 flex items-center justify-between text-xs text-zinc-500">
         <span>
@@ -177,10 +179,10 @@ export default async function QueriesExplorer(props: {
             {rows.map((r) => (
               <tr key={r.query}>
                 <td className="px-3 py-2">{r.query}</td>
-                <Cell value={r.clicks.toLocaleString()} delta={delta(r.clicks, r.prior_clicks)} />
-                <Cell value={r.impressions.toLocaleString()} delta={delta(r.impressions, r.prior_impressions)} />
-                <Cell value={fmtCtr(r.ctr)} delta={delta(r.ctr, r.prior_ctr)} />
-                <Cell value={fmtPos(r.avg_position)} delta={delta(r.avg_position, r.prior_avg_position)} invert />
+                <Cell value={r.clicks.toLocaleString()} delta={showDeltas ? delta(r.clicks, r.prior_clicks) : undefined} />
+                <Cell value={r.impressions.toLocaleString()} delta={showDeltas ? delta(r.impressions, r.prior_impressions) : undefined} />
+                <Cell value={fmtCtr(r.ctr)} delta={showDeltas ? delta(r.ctr, r.prior_ctr) : undefined} />
+                <Cell value={fmtPos(r.avg_position)} delta={showDeltas && r.prior_avg_position ? delta(r.avg_position, r.prior_avg_position) : undefined} invert />
               </tr>
             ))}
             {rows.length === 0 && (
@@ -207,21 +209,6 @@ export default async function QueriesExplorer(props: {
   );
 }
 
-function makeQs(params: Record<string, string | undefined>): string {
-  const u = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) if (v) u.set(k, v);
-  return u.toString();
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-xs uppercase tracking-wide text-zinc-500">{label}</span>
-      {children}
-    </label>
-  );
-}
-
 function Pager({
   slug,
   params,
@@ -230,7 +217,7 @@ function Pager({
   totalPages,
 }: {
   slug: string;
-  params: { start: string; end: string; search: string };
+  params: Params;
   sort: string;
   page: number;
   totalPages: number;
@@ -270,7 +257,7 @@ function SortHeader({
   label: string;
   col: SortKey;
   slug: string;
-  params: { start: string; end: string; search: string };
+  params: Params;
   sortKey: SortKey;
   sortDir: SortDir;
   align?: "left" | "right";

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { isoDate, addMonths, monthlyWindows } from "@/lib/month-windows";
 
 type Fields = {
   name: string;
@@ -13,6 +14,9 @@ type Fields = {
   logo_url: string;
   primary_color: string;
   tags: string;
+  bq_project: string;
+  bq_dataset: string;
+  brand_regex: string;
   inviteEmail: string;
 };
 
@@ -24,8 +28,11 @@ const EMPTY: Fields = {
   ahrefs_domain: "",
   gbp_location_id: "",
   logo_url: "",
-  primary_color: "#6366f1",
+  primary_color: "#1c3753",
   tags: "",
+  bq_project: "",
+  bq_dataset: "",
+  brand_regex: "",
   inviteEmail: "",
 };
 
@@ -36,42 +43,6 @@ function slugify(s: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function isoDate(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
-function addMonths(d: Date, n: number): Date {
-  const c = new Date(d);
-  c.setUTCMonth(c.getUTCMonth() + n);
-  return c;
-}
-
-function addDays(d: Date, n: number): Date {
-  const c = new Date(d);
-  c.setUTCDate(c.getUTCDate() + n);
-  return c;
-}
-
-// Split [start, end] into adjacent calendar-month windows (mirrors
-// scripts/backfill-workspace.mjs so the onboarding UI and the script behave the
-// same against /api/admin/backfill).
-function monthlyWindows(
-  startIso: string,
-  endIso: string,
-): { start: string; end: string }[] {
-  const start = new Date(`${startIso}T00:00:00Z`);
-  const end = new Date(`${endIso}T00:00:00Z`);
-  const out: { start: string; end: string }[] = [];
-  let cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
-  while (cursor <= end) {
-    const next = addMonths(cursor, 1);
-    const winStart = cursor < start ? start : cursor;
-    const winEnd = addDays(next, -1) > end ? end : addDays(next, -1);
-    out.push({ start: isoDate(winStart), end: isoDate(winEnd) });
-    cursor = next;
-  }
-  return out;
-}
 
 type Created = { id: string; slug: string; name: string };
 
@@ -113,6 +84,9 @@ export function OnboardingForm() {
             .split(",")
             .map((t) => t.trim())
             .filter(Boolean),
+          bq_project: f.bq_project,
+          bq_dataset: f.bq_dataset,
+          brand_regex: f.brand_regex,
           inviteEmail: f.inviteEmail || undefined,
         }),
       });
@@ -340,6 +314,33 @@ export function OnboardingForm() {
             onChange={(e) => set("gbp_location_id", e.target.value)}
             placeholder="locations/12345"
             className={inputCls}
+          />
+        </Field>
+      </Section>
+
+      <Section title="Search Console bulk export & brand">
+        <Field label="BigQuery project ID" hint="from GSC → Settings → Bulk data export (optional)">
+          <input
+            value={f.bq_project}
+            onChange={(e) => set("bq_project", e.target.value.trim())}
+            placeholder="ridgeline-gsc-export"
+            className={inputCls}
+          />
+        </Field>
+        <Field label="BigQuery dataset" hint="e.g. searchconsole_acme">
+          <input
+            value={f.bq_dataset}
+            onChange={(e) => set("bq_dataset", e.target.value.trim())}
+            placeholder="searchconsole_acme"
+            className={inputCls}
+          />
+        </Field>
+        <Field label="Brand pattern" hint="regex for branded queries, e.g. acme|acme co">
+          <input
+            value={f.brand_regex}
+            onChange={(e) => set("brand_regex", e.target.value)}
+            placeholder="acme|acme co"
+            className={`${inputCls} font-mono`}
           />
         </Field>
       </Section>

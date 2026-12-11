@@ -1,11 +1,17 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { differenceInDays, format, parseISO, subDays } from "date-fns";
 import { agencyScopedClient } from "@/lib/auth/admin";
 import { delta, fmtPct } from "@/lib/format";
 import { parsePageSort, type PageSortKey, type SortDir } from "@/lib/explore";
+import { compareLabel, makeQs, rangeQuery, resolveRange, NO_PRIOR } from "@/lib/reporting/range";
+import { bounds, loadSiteSeries } from "@/lib/reporting/data";
+import { RangeControls } from "@/components/reporting/RangeControls";
+import { niceDate } from "@/components/reporting/Blocks";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Pages" };
+
+type Params = Record<string, string | undefined>;
 
 const PAGE_SIZE = 100;
 
@@ -40,13 +46,7 @@ function fmtPos(n: number) {
 
 export default async function PagesExplorer(props: {
   params: Promise<{ workspace: string }>;
-  searchParams: Promise<{
-    start?: string;
-    end?: string;
-    search?: string;
-    sort?: string;
-    page?: string;
-  }>;
+  searchParams: Promise<Params>;
 }) {
   const { workspace: slug } = await props.params;
   const sp = await props.searchParams;
@@ -59,14 +59,12 @@ export default async function PagesExplorer(props: {
     .maybeSingle();
   if (!workspace) notFound();
 
-  const end = sp.end ?? format(new Date(), "yyyy-MM-dd");
-  const start = sp.start ?? format(subDays(parseISO(end), 29), "yyyy-MM-dd");
-  const periodDays = differenceInDays(parseISO(end), parseISO(start)) + 1;
-  const priorEnd = format(subDays(parseISO(start), 1), "yyyy-MM-dd");
-  const priorStart = format(
-    subDays(parseISO(priorEnd), periodDays - 1),
-    "yyyy-MM-dd",
-  );
+  const { earliest, latest } = bounds(await loadSiteSeries(supabase, workspace.id));
+  const range = resolveRange(sp, latest, earliest);
+  const { start, end } = range;
+  const priorStart = range.cmpStart ?? NO_PRIOR;
+  const priorEnd = range.cmpEnd ?? NO_PRIOR;
+  const showDeltas = range.compare !== "none";
 
   const search = sp.search?.trim() ?? "";
   const { key: sortKey, dir: sortDir } = parsePageSort(sp.sort);
@@ -91,8 +89,9 @@ export default async function PagesExplorer(props: {
   const firstRow = total === 0 ? 0 : offset + 1;
   const lastRow = Math.min(offset + rows.length, total);
 
-  const baseParams = { start, end, search };
-  const exportQs = makeQs({ start, end, search, sort: `${sortKey}_${sortDir}` });
+  const keep: Params = { search: search || undefined };
+  const baseParams: Params = { ...rangeQuery(range), ...keep };
+  const exportQs = makeQs({ ...baseParams, sort: `${sortKey}_${sortDir}` });
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
@@ -106,7 +105,10 @@ export default async function PagesExplorer(props: {
           </Link>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Pages</h1>
           <p className="text-sm text-zinc-500">
-            {start} → {end} · vs. {priorStart} → {priorEnd}
+            {niceDate(start)} to {niceDate(end)}
+            {showDeltas && range.cmpStart && range.cmpEnd && (
+              <> · {compareLabel(range)} ({niceDate(range.cmpStart)} to {niceDate(range.cmpEnd)})</>
+            )}
           </p>
         </div>
         <a
@@ -117,40 +119,26 @@ export default async function PagesExplorer(props: {
         </a>
       </header>
 
-      <form className="mt-6 flex flex-wrap items-end gap-3">
-        <Field label="Start">
-          <input
-            type="date"
-            name="start"
-            defaultValue={start}
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-          />
-        </Field>
-        <Field label="End">
-          <input
-            type="date"
-            name="end"
-            defaultValue={end}
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-          />
-        </Field>
-        <Field label="Search">
+      <div className="mt-6 flex flex-col gap-3">
+        <RangeControls basePath={`/${slug}/explore/pages`} range={range} keep={keep} />
+        <form className="flex flex-wrap items-center gap-2">
+          {Object.entries(rangeQuery(range)).map(([k, v]) => (
+            <input key={k} type="hidden" name={k} value={v} />
+          ))}
+          <input type="hidden" name="sort" value={`${sortKey}_${sortDir}`} />
           <input
             type="search"
             name="search"
             defaultValue={search}
-            placeholder="path filter"
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            placeholder="Filter pages"
+            aria-label="Filter pages"
+            className="w-56 rounded-lg border border-ash bg-white px-3 py-1.5 text-sm"
           />
-        </Field>
-        <input type="hidden" name="sort" value={`${sortKey}_${sortDir}`} />
-        <button
-          type="submit"
-          className="rounded border border-zinc-300 bg-zinc-100 px-3 py-1 text-sm hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-        >
-          Apply
-        </button>
-      </form>
+          <button type="submit" className="rounded-lg border border-ash bg-white px-3 py-1.5 text-sm hover:border-oxford">
+            Apply
+          </button>
+        </form>
+      </div>
 
       <div className="mt-4 flex items-center justify-between text-xs text-zinc-500">
         <span>
@@ -180,13 +168,13 @@ export default async function PagesExplorer(props: {
                 <td className="max-w-md truncate px-3 py-2" title={r.page_path}>
                   {r.page_path}
                 </td>
-                <Cell value={r.clicks.toLocaleString()} delta={delta(r.clicks, r.prior_clicks)} />
-                <Cell value={r.impressions.toLocaleString()} delta={delta(r.impressions, r.prior_impressions)} />
-                <Cell value={fmtRate(r.ctr)} delta={delta(r.ctr, r.prior_ctr)} />
-                <Cell value={fmtPos(r.avg_position)} delta={delta(r.avg_position, r.prior_avg_position)} invert />
-                <Cell value={r.sessions.toLocaleString()} delta={delta(r.sessions, r.prior_sessions)} />
-                <Cell value={fmtRate(r.engagement_rate)} delta={delta(r.engagement_rate, r.prior_engagement_rate)} />
-                <Cell value={r.conversions.toLocaleString()} delta={delta(r.conversions, r.prior_conversions)} />
+                <Cell value={r.clicks.toLocaleString()} delta={showDeltas ? delta(r.clicks, r.prior_clicks) : undefined} />
+                <Cell value={r.impressions.toLocaleString()} delta={showDeltas ? delta(r.impressions, r.prior_impressions) : undefined} />
+                <Cell value={fmtRate(r.ctr)} delta={showDeltas ? delta(r.ctr, r.prior_ctr) : undefined} />
+                <Cell value={fmtPos(r.avg_position)} delta={showDeltas && r.prior_avg_position ? delta(r.avg_position, r.prior_avg_position) : undefined} invert />
+                <Cell value={r.sessions.toLocaleString()} delta={showDeltas ? delta(r.sessions, r.prior_sessions) : undefined} />
+                <Cell value={fmtRate(r.engagement_rate)} delta={showDeltas ? delta(r.engagement_rate, r.prior_engagement_rate) : undefined} />
+                <Cell value={r.conversions.toLocaleString()} delta={showDeltas ? delta(r.conversions, r.prior_conversions) : undefined} />
               </tr>
             ))}
             {rows.length === 0 && (
@@ -207,21 +195,6 @@ export default async function PagesExplorer(props: {
   );
 }
 
-function makeQs(params: Record<string, string | undefined>): string {
-  const u = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) if (v) u.set(k, v);
-  return u.toString();
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-xs uppercase tracking-wide text-zinc-500">{label}</span>
-      {children}
-    </label>
-  );
-}
-
 function Pager({
   slug,
   params,
@@ -230,7 +203,7 @@ function Pager({
   totalPages,
 }: {
   slug: string;
-  params: { start: string; end: string; search: string };
+  params: Params;
   sort: string;
   page: number;
   totalPages: number;
@@ -267,7 +240,7 @@ function SortHeader({
   label: string;
   col: PageSortKey;
   slug: string;
-  params: { start: string; end: string; search: string };
+  params: Params;
   sortKey: PageSortKey;
   sortDir: SortDir;
   align?: "left" | "right";

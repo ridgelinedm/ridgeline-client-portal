@@ -43,7 +43,12 @@ npm run lint   # eslint via eslint-config-next
 **Connector credentialing model**:
 - **GSC + GA4**: a single agency-wide Google OAuth refresh token (`GOOGLE_REFRESH_TOKEN`) authorizes access to every client's GSC property and GA4 property. The client mapping lives in `workspaces.gsc_property` / `workspaces.ga4_property_id` per row. Connector code in `src/lib/connectors/gsc.ts` and `ga4.ts`.
 - **Ahrefs**: single API key (`AHREFS_API_KEY`) for all domains; per-workspace mapping via `workspaces.ahrefs_domain`. Code in `src/lib/connectors/ahrefs.ts`.
+- **GSC bulk export (BigQuery)**: a Google service account (`GOOGLE_SERVICE_ACCOUNT_JSON`) reads each workspace's export dataset (`workspaces.bq_project` / `bq_dataset`). Code in `src/lib/connectors/gsc-bigquery.ts`; `pullGscBigQuery` (in `src/lib/jobs/pulls.ts`) runs in the cron and `/api/admin/backfill` (`sources: ["bigquery"]` for a history import), and is a no-op when the workspace or the env var isn't set. Setup: `docs/GSC-BULK-EXPORT-SETUP.md`.
 - **GBP (Google Business Profile)**: stubbed, awaiting API access approval.
+
+**API + BigQuery switchover.** BigQuery rows land in `gsc_bq_site_daily`, `gsc_bq_query_daily`, and `gsc_bq_page_daily`. Readers never touch those or the API tables directly for GSC reporting; they go through the unified layer, which uses API data before a workspace's first BigQuery date (`gsc_bq_coverage`) and BigQuery from then on: views `gsc_query_daily_unified` and `gsc_page_daily_unified` (and `page_metrics_daily`, which now reads the latter), and RPCs `gsc_site_daily` (daily totals + source), `gsc_brand_split`, and `gsc_queries_agg` (now with `p_brand`/`p_brand_regex`). Export positions are zero-based sums, so average position = sum / impressions + 1. `workspaces.brand_regex` is a case-insensitive Postgres regex (`~*`), validated on save via `is_valid_regex()`.
+
+**Reporting views.** `/[workspace]/reporting` (summary: presets 28 days / 3 months / 12 months / All time / custom, compare to previous period or year over year, KPI cards, trend chart, monthly table, brand split, data-source note), `/[workspace]/explore/{queries,pages}` (same range model), `/[workspace]/reports` and `/[workspace]/reports/YYYY-MM` (printable monthly report; the shell hides itself in print via `[data-shell-chrome]`). The range model is `src/lib/reporting/range.ts` (presets end on the latest stored GSC date); loaders are in `src/lib/reporting/data.ts`. Per-client settings (sources, export, brand pattern, logo) are at `/admin/[workspace]/settings` → `PATCH /api/admin/workspaces`.
 
 **RLS bypass for the cron job + agency admin.** The cron and agency-admin paths use `SUPABASE_SERVICE_ROLE_KEY` (via `src/lib/supabase/admin.ts`) to read across all workspaces regardless of who initiated the request. RLS is **not** widened for admins — cross-workspace reads go through the service-role client *after* a hard gate. Every agency-admin path MUST gate before using the admin client: pages (`src/app/admin/*`) call `requireAgencyAdmin()`, JSON routes (`src/app/api/admin/*`) call `isAgencyAdminRequest()` (accepts an admin session OR the `CRON_SECRET` bearer) — both in `src/lib/auth/admin.ts`. Cron paths (`/api/cron/*`) are gated by `CRON_SECRET`. This key must never reach the browser. Audit any new code path touching the admin client (the authorized-importer list is in `src/lib/supabase/admin.ts`).
 
@@ -74,6 +79,7 @@ From `.env.example`:
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_REFRESH_TOKEN` — agency-wide Google auth
 - `AHREFS_API_KEY` — agency-wide
 - `CRON_SECRET` — Bearer token for cron endpoint auth
+- `GOOGLE_SERVICE_ACCOUNT_JSON` — service-account key for the GSC bulk export (optional)
 
 ## Supabase
 

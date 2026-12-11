@@ -14,6 +14,13 @@ import {
 } from "@/lib/connectors/ga4";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import type { MetricSource } from "@/lib/types";
+import {
+  fetchBqPageDaily,
+  fetchBqQueryDaily,
+  fetchBqSiteDaily,
+  hasBigQueryCredentials,
+  isValidBqTarget,
+} from "@/lib/connectors/gsc-bigquery";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -297,4 +304,59 @@ export async function upsertDailySeries(
     .from("workspace_daily_series")
     .upsert(rows, { onConflict: "workspace_id,date" });
   return rows.length;
+}
+
+// Upserts in chunks and surfaces errors (the bulk export can return far more
+// rows per day than the API, so one giant request isn't safe).
+async function upsertChunked(
+  supabase: AdminClient,
+  table: string,
+  workspaceId: string,
+  rows: Array<Record<string, string | number>>,
+  onConflict: string,
+) {
+  const CHUNK = 1000;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const { error } = await supabase
+      .from(table)
+      .upsert(
+        rows.slice(i, i + CHUNK).map((r) => ({ workspace_id: workspaceId, ...r, fetched_at: new Date().toISOString() })),
+        { onConflict },
+      );
+    if (error) throw new Error(`${table}: ${error.message}`);
+  }
+}
+
+// GSC bulk export (BigQuery) → gsc_bq_* tables, for workspaces with
+// bq_project + bq_dataset set. Shared by the cron and admin backfill. A no-op
+// (no result rows) when the workspace or the service account isn't set up.
+export async function pullGscBigQuery(
+  supabase: AdminClient,
+  workspace: { id: string; slug: string; bq_project: string | null; bq_dataset: string | null },
+  startDate: string,
+  endDate: string,
+  results: ResultRow[],
+) {
+  const target = { project: workspace.bq_project ?? "", dataset: workspace.bq_dataset ?? "" };
+  if (!workspace.bq_project || !workspace.bq_dataset || !hasBigQueryCredentials()) return;
+  if (!isValidBqTarget(target)) {
+    results.push({ workspace: workspace.slug, source: "gsc_bq", rows: 0, error: "invalid bq_project/bq_dataset" });
+    return;
+  }
+
+  await track(results, workspace.slug, "gsc_bq_site", async () => {
+    const rows = await fetchBqSiteDaily(target, startDate, endDate);
+    await upsertChunked(supabase, "gsc_bq_site_daily", workspace.id, rows, "workspace_id,date");
+    return rows.length;
+  });
+  await track(results, workspace.slug, "gsc_bq_query", async () => {
+    const rows = await fetchBqQueryDaily(target, startDate, endDate);
+    await upsertChunked(supabase, "gsc_bq_query_daily", workspace.id, rows, "workspace_id,date,query");
+    return rows.length;
+  });
+  await track(results, workspace.slug, "gsc_bq_page", async () => {
+    const rows = await fetchBqPageDaily(target, startDate, endDate);
+    await upsertChunked(supabase, "gsc_bq_page_daily", workspace.id, rows, "workspace_id,date,url");
+    return rows.length;
+  });
 }
