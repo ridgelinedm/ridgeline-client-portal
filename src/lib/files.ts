@@ -85,6 +85,16 @@ export async function ensureUploadsFolder(workspaceId: string): Promise<string> 
     .insert({ workspace_id: workspaceId, name: UPLOADS_FOLDER_NAME, is_client_uploads: true })
     .select("id")
     .single();
+  if (error?.code === "23505") {
+    // Created by a concurrent request in the meantime.
+    const { data: again } = await admin
+      .from("file_folders")
+      .select("id")
+      .eq("workspace_id", workspaceId)
+      .eq("is_client_uploads", true)
+      .single();
+    if (again) return again.id;
+  }
   if (error) throw new Error(error.message);
   return data.id;
 }

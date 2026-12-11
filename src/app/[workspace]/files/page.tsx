@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format, parseISO } from "date-fns";
 import { agencyScopedClient } from "@/lib/auth/admin";
-import { resolveFilesAccess, linkKind } from "@/lib/files";
+import { ensureUploadsFolder, resolveFilesAccess, linkKind } from "@/lib/files";
 import { FileBrowser, type BrowserFolder, type BrowserItem } from "./FileBrowser";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +30,8 @@ export default async function FilesPage(props: {
   if (!access) notFound();
   const supabase = await agencyScopedClient();
   const wsId = access.workspace.id;
+  // With uploads on, the client needs the folder before their first upload.
+  if (access.workspace.client_uploads_enabled) await ensureUploadsFolder(wsId);
 
   const [{ data: folderRows }, { data: itemRows }] = await Promise.all([
     supabase.from("file_folders").select("id, name, is_client_uploads").eq("workspace_id", wsId).order("name"),

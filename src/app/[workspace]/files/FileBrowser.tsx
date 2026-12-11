@@ -208,7 +208,7 @@ export function FileBrowser({
   return (
     <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[14rem_1fr]">
       <aside className="flex flex-col gap-1">
-        {folderLink(null, "All files", topLevelCount)}
+        {folderLink(null, "Main folder", topLevelCount)}
         {folders.map((f) => folderLink(f.id, f.name, f.count, f.isUploads))}
         {isAdmin && (
           <button type="button" onClick={() => setDialog({ type: "folder" })} className="mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-rust hover:bg-rust-50">
@@ -234,7 +234,7 @@ export function FileBrowser({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold text-oxford">{folder ? folder.name : "All files"}</h2>
+            <h2 className="text-base font-semibold text-oxford">{folder ? folder.name : "Main folder"}</h2>
             {isAdmin && folder && (
               <>
                 <button type="button" className={iconBtn} aria-label="Rename folder" onClick={() => setDialog({ type: "renameFolder", folder })}>
@@ -403,7 +403,7 @@ export function FileBrowser({
               )}
               {dialog.type === "move" && (
                 <select name="folder" defaultValue={currentFolder ?? ""} className={input}>
-                  <option value="">All files (top level)</option>
+                  <option value="">Main folder</option>
                   {folders.map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.name}
@@ -419,7 +419,7 @@ export function FileBrowser({
               )}
               {dialog.type === "deleteFolder" && (
                 <p className="text-zinc-600">
-                  <span className="font-medium text-oxford">{dialog.folder.name}</span> will be removed. Its files move to All files.
+                  <span className="font-medium text-oxford">{dialog.folder.name}</span> will be removed. Its files move to the main folder.
                 </p>
               )}
               {error && <p className="text-rust">{error}</p>}
