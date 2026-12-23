@@ -1,14 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Star } from "lucide-react";
 import { LEGEND, rankColor, rankLabel } from "@/lib/local/colors";
 import { isSameBusiness, type BusinessRef } from "@/lib/local/match";
 import type { GridPointRow } from "@/lib/local/types";
 
-// Grid heatmap (stand-in for the street map until a map tile key is set up).
+// Rank map: a street map (LocalMap, MapLibre + OpenFreeMap) by default, with
+// the plain SVG grid as the keyboard-friendly view and the fallback when the
+// map tiles can't load.
 // Row 0 is north. Click a point to see the top 20 businesses there. With a
 // comparison scan, both grids share the selected point.
+
+const LocalMap = dynamic(() => import("./LocalMap"), {
+  ssr: false,
+  loading: () => <div className="aspect-square w-full flex-1 animate-pulse rounded-xl border border-ash/60 bg-[#F4F5F2]" />,
+});
 
 type Side = { label: string; points: GridPointRow[] };
 
@@ -105,13 +113,61 @@ export function LocalGrid({
   const [selected, setSelected] = useState<string | null>(center);
   const point = primary.points.find((p) => `${p.row}:${p.col}` === selected) ?? null;
   const cmpPoint = compare?.points.find((p) => `${p.row}:${p.col}` === selected) ?? null;
+  const [view, setView] = useState<"map" | "grid">("map");
+  const [mapFailed, setMapFailed] = useState(false);
+  const showMap = view === "map" && !mapFailed;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="View" className="inline-flex rounded-full border border-ash p-0.5 text-sm">
+            {(["map", "grid"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+                className={`rounded-full px-3 py-0.5 ${view === v ? "bg-oxford text-white" : "text-zinc-700 hover:text-oxford"}`}
+              >
+                {v === "map" ? "Map" : "Grid"}
+              </button>
+            ))}
+          </div>
+          {view === "map" && mapFailed && (
+            <p className="text-xs text-zinc-500" role="status">
+              The street map couldn&apos;t load right now, so this is the grid view.
+            </p>
+          )}
+        </div>
         <div className="flex flex-col gap-4 sm:flex-row">
-          <Heatmap side={primary} size={size} selected={selected} onSelect={setSelected} />
-          {compare && <Heatmap side={compare} size={size} selected={selected} onSelect={setSelected} />}
+          {showMap ? (
+            <>
+              <LocalMap
+                points={primary.points}
+                size={size}
+                selected={selected}
+                onSelect={setSelected}
+                onFail={() => setMapFailed(true)}
+                label={primary.label}
+              />
+              {compare && (
+                <LocalMap
+                  points={compare.points}
+                  size={size}
+                  selected={selected}
+                  onSelect={setSelected}
+                  onFail={() => setMapFailed(true)}
+                  label={compare.label}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <Heatmap side={primary} size={size} selected={selected} onSelect={setSelected} />
+              {compare && <Heatmap side={compare} size={size} selected={selected} onSelect={setSelected} />}
+            </>
+          )}
         </div>
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-600" aria-label="Legend">
           {LEGEND.map((l) => (
@@ -120,7 +176,7 @@ export function LocalGrid({
               {l.label}
             </li>
           ))}
-          <li className="text-zinc-400">North is up. The white ring marks the business location.</li>
+          <li className="text-zinc-400">North is up. The white ring marks the center of the grid.</li>
         </ul>
       </div>
       <aside className="rounded-xl border border-ash/60 bg-white p-4" aria-live="polite">
