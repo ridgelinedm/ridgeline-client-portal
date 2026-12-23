@@ -86,6 +86,27 @@ export async function dfsFetch<R = unknown>(
   return json;
 }
 
+export type DfsAccount = { ok: true; balance: number | null } | { ok: false; error: string };
+
+// Free connection check (appendix/user_data isn't billed): confirms the
+// credentials are accepted and reads the account balance in USD.
+export async function dataForSeoAccount(fetchImpl: typeof fetch = fetch): Promise<DfsAccount> {
+  if (!dataForSeoConfigured()) return { ok: false, error: "DataForSEO isn't connected yet" };
+  try {
+    const res = await dfsFetch<{ money?: { balance?: unknown } }>(
+      "appendix/user_data",
+      undefined,
+      (input, init) => fetchImpl(input, { ...init, signal: AbortSignal.timeout(8000) }),
+    );
+    const task = res.tasks?.[0];
+    if (task && task.status_code >= 40000) return { ok: false, error: task.status_message };
+    const balance = Number(task?.result?.[0]?.money?.balance);
+    return { ok: true, balance: Number.isFinite(balance) ? balance : null };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 export async function logUsage(
   admin: SupabaseClient,
   row: { workspace_id: string | null; endpoint: string; method: string; tasks: number; cost_usd: number },

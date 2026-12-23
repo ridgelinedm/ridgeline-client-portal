@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { format, parseISO, startOfMonth } from "date-fns";
 import { requireAgencyAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { dataForSeoConfigured } from "@/lib/dataforseo/client";
+import { dataForSeoAccount, dataForSeoConfigured } from "@/lib/dataforseo/client";
 import { loadConfigs, loadScans } from "@/lib/local/data";
 import { GridSetup } from "./GridSetup";
 
@@ -34,6 +34,7 @@ export default async function LocalSetup(props: {
     .gte("created_at", startOfMonth(new Date()).toISOString());
   const spend = (usage ?? []).reduce((s, u) => s + Number(u.cost_usd), 0);
   const connected = dataForSeoConfigured();
+  const account = connected ? await dataForSeoAccount() : null;
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-8">
@@ -47,6 +48,17 @@ export default async function LocalSetup(props: {
             DataForSEO spend for {ws.name} this month: ${spend.toFixed(2)}
             {!connected && " · DataForSEO isn't connected yet"}
           </p>
+          {account?.ok && (
+            <p className="mt-0.5 text-sm text-fern">
+              DataForSEO connected
+              {account.balance != null && ` · account balance $${account.balance.toFixed(2)}`}
+            </p>
+          )}
+          {account && !account.ok && (
+            <p className="mt-0.5 text-sm text-rust" role="alert">
+              DataForSEO didn&apos;t accept the connection: {account.error}. Check DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD in Vercel.
+            </p>
+          )}
         </div>
         <Link href={`/${slug}/local?sample=1`} className="text-sm font-medium text-rust hover:underline">
           Preview with sample data
