@@ -8,8 +8,12 @@ import { sampleConfig, sampleScans } from "./sample";
 
 const CONFIG_COLS =
   "id, workspace_id, label, business_name, place_id, cid, center_lat, center_lng, grid_size, radius_miles, keywords, schedule, competitors, language_code, enabled, next_run_at";
+// cost_usd and error aren't granted to clients (column-level grants in
+// 20261223010000_hub_local_scan_cost_private.sql): only the service role can
+// read them, so only admin pages ask for them (withCost).
 const SCAN_COLS =
-  "id, config_id, keyword, status, mode, grid_size, radius_miles, center_lat, center_lng, points_total, points_done, found, arp, atrp, solv, found_pct, competitor_metrics, cost_usd, error, started_at, completed_at";
+  "id, config_id, keyword, status, mode, grid_size, radius_miles, center_lat, center_lng, points_total, points_done, found, arp, atrp, solv, found_pct, competitor_metrics, started_at, completed_at";
+const ADMIN_SCAN_COLS = `${SCAN_COLS}, cost_usd, error`;
 
 function num<T extends Record<string, unknown>>(row: T, keys: (keyof T)[]): T {
   const out = { ...row };
@@ -29,18 +33,18 @@ export async function loadConfigs(supabase: SupabaseClient, workspaceId: string)
 export async function loadScans(
   supabase: SupabaseClient,
   configId: string,
-  opts: { completeOnly: boolean; limit?: number },
+  opts: { completeOnly: boolean; limit?: number; withCost?: boolean },
 ): Promise<GridScan[]> {
   let q = supabase
     .from("local_grid_scans")
-    .select(SCAN_COLS)
+    .select((opts.withCost ? ADMIN_SCAN_COLS : SCAN_COLS) as string)
     .eq("config_id", configId)
     .order("started_at", { ascending: false })
     .limit(opts.limit ?? 200);
   if (opts.completeOnly) q = q.eq("status", "complete");
   const { data } = await q;
   return (data ?? []).map(
-    (s) => num(s, ["radius_miles", "arp", "atrp", "solv", "found_pct", "cost_usd"]) as unknown as GridScan,
+    (s) => num(s as unknown as Record<string, unknown>, ["radius_miles", "arp", "atrp", "solv", "found_pct", "cost_usd"]) as unknown as GridScan,
   );
 }
 
