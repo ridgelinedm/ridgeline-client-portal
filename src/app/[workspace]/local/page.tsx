@@ -77,6 +77,13 @@ export default async function LocalPage(props: {
     for (const [k, v] of Object.entries(merged)) if (v) q.set(k, v);
     return `/${slug}/local?${q.toString()}`;
   };
+  // Picker labels: add the time when two scans share a date.
+  const dateCounts = new Map<string, number>();
+  for (const s of kwScans) dateCounts.set(scanDate(s), (dateCounts.get(scanDate(s)) ?? 0) + 1);
+  const pickLabel = (s: GridScan) =>
+    (dateCounts.get(scanDate(s)) ?? 0) > 1
+      ? `${scanDate(s)}, ${format(parseISO(s.completed_at ?? s.started_at), "h:mm a")}`
+      : scanDate(s);
   const trend = [...kwScans].reverse().map((s) => ({ date: (s.completed_at ?? s.started_at).slice(0, 10), atrp: s.atrp, solv: s.solv }));
   const competitors = scan?.competitor_metrics ?? [];
 
@@ -139,7 +146,7 @@ export default async function LocalPage(props: {
               name="scan"
               label="Scan"
               value={scan.id}
-              options={kwScans.map((s) => ({ value: s.id, label: scanDate(s) }))}
+              options={kwScans.map((s) => ({ value: s.id, label: pickLabel(s) }))}
               reset={["cmp"]}
             />
             {kwScans.length > 1 && (
@@ -147,7 +154,7 @@ export default async function LocalPage(props: {
                 name="cmp"
                 label="Compare with"
                 value={compare?.id ?? ""}
-                options={[{ value: "", label: "Nothing" }, ...kwScans.filter((s) => s.id !== scan.id).map((s) => ({ value: s.id, label: scanDate(s) }))]}
+                options={[{ value: "", label: "Nothing" }, ...kwScans.filter((s) => s.id !== scan.id).map((s) => ({ value: s.id, label: pickLabel(s) }))]}
               />
             )}
           </div>
