@@ -26,7 +26,7 @@ export default async function LocalSetup(props: {
   const configs = await loadConfigs(admin, ws.id);
   const adding = sp.new === "1" || configs.length === 0;
   const config = adding ? null : configs.find((c) => c.id === sp.grid) ?? configs[0];
-  const scans = config ? await loadScans(admin, config.id, { completeOnly: false, limit: 30 }) : [];
+  const scans = config ? await loadScans(admin, config.id, { completeOnly: false, limit: 30, withCost: true }) : [];
   const { data: usage } = await admin
     .from("dataforseo_usage")
     .select("cost_usd")
@@ -122,7 +122,7 @@ export default async function LocalSetup(props: {
                       {s.mode === "live" && <span className="ml-1 text-xs text-zinc-400">live</span>}
                     </td>
                     <td className="py-1.5 text-right tabular-nums">{s.atrp != null ? s.atrp.toFixed(2) : "–"}</td>
-                    <td className="py-1.5 text-right tabular-nums">${s.cost_usd.toFixed(3)}</td>
+                    <td className="py-1.5 text-right tabular-nums">${(s.cost_usd ?? 0).toFixed(3)}</td>
                   </tr>
                 ))}
               </tbody>

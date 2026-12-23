@@ -24,7 +24,7 @@ function Heatmap({
   onSelect: (key: string) => void;
 }) {
   const cell = 100 / size;
-  const r = cell * 0.34;
+  const r = cell * 0.26;
   return (
     <figure className="min-w-0 flex-1">
       <figcaption className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">{side.label}</figcaption>
@@ -75,7 +75,7 @@ function Heatmap({
                 y={cy}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fontSize={r * 0.85}
+                fontSize={r * 0.9}
                 fontWeight={600}
                 fill="#FFFFFF"
                 pointerEvents="none"
@@ -141,6 +141,11 @@ export function LocalGrid({
                 </span>
               )}
             </div>
+            {point.done && (point.top_results?.length ?? 0) > 0 && (point.top_results?.length ?? 0) < 20 && (
+              <p className="mt-2 text-xs text-zinc-500">
+                Google Maps listed {point.top_results!.length === 1 ? "only 1 business" : `only ${point.top_results!.length} businesses`} for this search at this point, so the list ends there.
+              </p>
+            )}
             <ol className="mt-3 max-h-[28rem] space-y-1 overflow-y-auto text-sm">
               {(point.top_results ?? []).map((r) => {
                 const me = isSameBusiness(business, r);

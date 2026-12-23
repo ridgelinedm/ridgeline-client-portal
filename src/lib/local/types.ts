@@ -40,8 +40,8 @@ export type GridScan = {
   solv: number | null;
   found_pct: number | null;
   competitor_metrics: CompetitorMetrics[] | null;
-  cost_usd: number;
-  error: string | null;
+  cost_usd?: number; // admin loads only (not granted to clients)
+  error?: string | null; // admin loads only
   started_at: string;
   completed_at: string | null;
 };

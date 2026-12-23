@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAgencyAdminRequest } from "@/lib/auth/admin";
+import { nextRunAt } from "@/lib/local/scan";
 
 // Local grid setup (Phase 2a): create, update, and delete a workspace's grid
 // configs. Agency admins only.
@@ -79,7 +80,22 @@ export async function PATCH(request: Request) {
   if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const update: Record<string, unknown> = { ...patch, updated_at: new Date().toISOString() };
   if (patch.schedule && patch.schedule !== current.schedule) {
-    update.next_run_at = patch.schedule === "manual" ? null : current.next_run_at ?? new Date().toISOString();
+    // Re-time the next run from the last scan, so switching monthly to weekly
+    // takes effect now instead of after the old monthly date. A date already
+    // past means due: the next daily job starts it.
+    if (patch.schedule === "manual") {
+      update.next_run_at = null;
+    } else {
+      const { data: last } = await admin
+        .from("local_grid_scans")
+        .select("started_at")
+        .eq("config_id", id)
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const next = last ? nextRunAt(patch.schedule, new Date(last.started_at)) : null;
+      update.next_run_at = next && Date.parse(next) > Date.now() ? next : new Date().toISOString();
+    }
   }
   const { error } = await admin.from("local_grid_configs").update(update).eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
