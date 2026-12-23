@@ -1,0 +1,41 @@
+{
+  "version": "0.1.20240801",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "time": "0.1 sec.",
+  "cost": 0,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [
+    {
+      "id": "12231234-0000-0066-0000-1a2b3c4d5e6f",
+      "status_code": 20000,
+      "status_message": "Ok.",
+      "time": "0.05 sec.",
+      "cost": 0,
+      "result_count": 1,
+      "path": ["v3", "serp", "google", "maps", "task_get", "advanced", "12231234-0000-0066-0000-1a2b3c4d5e6f"],
+      "data": { "api": "serp", "function": "task_get", "se": "google", "se_type": "maps", "keyword": "seo company", "location_coordinate": "34.8526000,-82.3940000,14z", "language_code": "en", "device": "mobile", "os": "android", "depth": 20, "tag": "scan:3:3" },
+      "result": [
+        {
+          "keyword": "seo company",
+          "type": "maps",
+          "se_domain": "google.com",
+          "location_code": null,
+          "language_code": "en",
+          "check_url": "https://www.google.com/maps/search/seo+company/@34.8526,-82.394,14z",
+          "datetime": "2026-12-20 09:14:02 +00:00",
+          "item_types": ["maps_paid_item", "maps_search"],
+          "se_results_count": 0,
+          "items_count": 4,
+          "items": [
+            { "type": "maps_paid_item", "rank_group": 1, "rank_absolute": 1, "title": "Sponsored Agency", "place_id": "ChIJpaid", "cid": "111" },
+            { "type": "maps_search", "rank_group": 2, "rank_absolute": 3, "title": "Second Business", "place_id": "ChIJsecond", "cid": "222", "domain": "second.example", "address": "2 Main St, Greenville, SC 29601", "category": "Marketing agency", "rating": { "rating_type": "Max5", "value": 4.6, "votes_count": 88, "rating_max": 5 } },
+            { "type": "maps_search", "rank_group": 1, "rank_absolute": 2, "title": "Ridgeline Digital Marketing", "place_id": "ChIJridgeline", "cid": "12368344280360434538", "domain": "ridgelinedigitalmarketing.com", "category": "Internet marketing service", "rating": { "rating_type": "Max5", "value": 5, "votes_count": 31, "rating_max": 5 } },
+            { "type": "maps_search", "rank_group": 3, "rank_absolute": 4, "title": "Third Business", "place_id": null, "cid": 333, "rating": null }
+          ]
+        }
+      ]
+    }
+  ]
+}
