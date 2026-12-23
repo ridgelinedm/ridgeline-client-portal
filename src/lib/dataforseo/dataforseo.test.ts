@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chunk, dfsFetch, pool, taskFailed, taskPending, DataForSeoError } from "./client";
+import { chunk, dataForSeoAccount, dfsFetch, pool, taskFailed, taskPending, DataForSeoError } from "./client";
 import { mapsTask, parseMapsResult, zoomForSpacing, type MapsResult } from "./maps";
 import { clientRank } from "../local/scan";
 
@@ -74,4 +74,26 @@ test("task status helpers, chunk, pool", async () => {
   });
   assert.deepEqual(out, [2, 4, 6, 8, 10, 12]);
   assert.equal(peak, 2);
+});
+
+test("dataForSeoAccount reads the balance and reports refused credentials", async () => {
+  const saved = [process.env.DATAFORSEO_LOGIN, process.env.DATAFORSEO_PASSWORD];
+  process.env.DATAFORSEO_LOGIN = "login";
+  process.env.DATAFORSEO_PASSWORD = "secret";
+  try {
+    const json = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+    const ok = await dataForSeoAccount(
+      json({ status_code: 20000, status_message: "Ok.", cost: 0, tasks_count: 1, tasks_error: 0,
+        tasks: [{ id: "t", status_code: 20000, status_message: "Ok.", cost: 0, result: [{ login: "login", money: { total: 50, balance: 49.85 } }] }] }),
+    );
+    assert.deepEqual(ok, { ok: true, balance: 49.85 });
+    const refused = await dataForSeoAccount(json({ status_code: 40100, status_message: "You are not authorized to access this resource." }, 401));
+    assert.equal(refused.ok, false);
+    assert.match(!refused.ok ? refused.error : "", /not authorized/);
+  } finally {
+    process.env.DATAFORSEO_LOGIN = saved[0];
+    process.env.DATAFORSEO_PASSWORD = saved[1];
+    if (saved[0] === undefined) delete process.env.DATAFORSEO_LOGIN;
+    if (saved[1] === undefined) delete process.env.DATAFORSEO_PASSWORD;
+  }
 });
