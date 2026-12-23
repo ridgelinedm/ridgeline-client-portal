@@ -152,6 +152,16 @@ export default async function AdminGrid(props: {
   );
 
   const sortedTags = [...allTags].sort();
+
+  // DataForSEO spend this month (Local SEO), from the usage log.
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const { data: dfsUsage } = await admin
+    .from("dataforseo_usage")
+    .select("cost_usd")
+    .gte("created_at", monthStart.toISOString());
+  const dfsSpend = (dfsUsage ?? []).reduce((s, u) => s + Number(u.cost_usd), 0);
   const totalCount = workspaces?.length ?? 0;
 
   return (
@@ -162,6 +172,7 @@ export default async function AdminGrid(props: {
           <p className="text-sm text-zinc-500">
             {totalCount} {totalCount === 1 ? "client" : "clients"}
             {filters.fav ? " · starred" : ""}
+            {dfsSpend > 0 && ` · DataForSEO this month: $${dfsSpend.toFixed(2)}`}
           </p>
         </div>
         <div className="flex items-center gap-2">

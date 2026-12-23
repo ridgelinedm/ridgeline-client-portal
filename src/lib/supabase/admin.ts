@@ -17,6 +17,9 @@ import { createClient } from "@supabase/supabase-js";
 //                                         (proposals/agreements: same gate; create/send/delete
 //                                          require isAdmin, accept/decline/"viewed" require a
 //                                          non-admin member and a non-draft row visible via RLS)
+//   - src/app/api/cron/local/route.ts     (daily local SEO job; lib/local/scan.ts takes the
+//                                          client as a parameter and never creates one)
+// (src/app/api/admin/local/* and src/app/admin/[workspace]/local are covered above.)
 // Every admin path MUST gate on requireAgencyAdmin()/isAgencyAdminRequest()
 // (src/lib/auth/admin.ts) BEFORE using this client; cron paths are gated by the
 // CRON_SECRET bearer.
