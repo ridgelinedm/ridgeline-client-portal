@@ -29,7 +29,7 @@ export function workspaceNav(slug: string, isAdmin: boolean): NavSection[] {
             { label: "Monthly reports", href: `${base}/reports` },
           ],
         },
-        { label: "Local", href: `${base}/local`, icon: "local", soon: true },
+        { label: "Local", href: `${base}/local`, icon: "local" },
         { label: "Files", href: `${base}/files`, icon: "files" },
         {
           label: "Proposals & Agreements",
@@ -46,6 +46,7 @@ export function workspaceNav(slug: string, isAdmin: boolean): NavSection[] {
       agencySection([
         { label: "Edit layout", href: `/admin/${slug}/layout`, icon: "layout" },
         { label: "Client settings", href: `/admin/${slug}/settings`, icon: "settings" },
+        { label: "Local grid setup", href: `/admin/${slug}/local`, icon: "local" },
       ]),
     );
   }
