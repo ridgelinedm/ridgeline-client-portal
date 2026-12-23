@@ -13,6 +13,10 @@ import { createClient } from "@supabase/supabase-js";
 //                                         (file library: Storage signing and writes, only after
 //                                          resolveFilesAccess() confirms membership; mutations
 //                                          other than client uploads also require isAdmin)
+//   - src/lib/agreements.ts + src/app/api/[workspace]/agreements/* + src/app/[workspace]/agreements/*
+//                                         (proposals/agreements: same gate; create/send/delete
+//                                          require isAdmin, accept/decline/"viewed" require a
+//                                          non-admin member and a non-draft row visible via RLS)
 //   - src/app/api/cron/local/route.ts     (daily local SEO job; lib/local/scan.ts takes the
 //                                          client as a parameter and never creates one)
 // (src/app/api/admin/local/* and src/app/admin/[workspace]/local are covered above.)
