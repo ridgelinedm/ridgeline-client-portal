@@ -2,7 +2,8 @@ import Link from "next/link";
 import { format, parseISO, formatDistanceToNowStrict } from "date-fns";
 import { requireAgencyAdmin } from "@/lib/auth/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { KIND_LABEL, STATUS_LABEL, STATUS_STYLE, type AgreementKind, type AgreementStatus } from "@/lib/agreements";
+import { KIND_LABEL, STATUS_LABEL, STATUS_STYLE, emailConfigured, type AgreementKind, type AgreementStatus } from "@/lib/agreements";
+import { EmailTest } from "./EmailTest";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Agreements" };
@@ -72,6 +73,7 @@ export default async function AdminAgreements() {
     <main className="mx-auto max-w-6xl px-6 py-10">
       <h1 className="text-2xl font-semibold tracking-tight">Agreements</h1>
       <p className="mt-1 text-sm text-zinc-500">Proposals, agreements, and statements of work across every client. Add one from a client’s Proposals &amp; Agreements page.</p>
+      <EmailTest configured={emailConfigured()} />
       <section className={`mt-6 ${card}`}>
         <h2 className="mb-2 text-sm font-semibold text-oxford">Waiting on clients</h2>
         {table(waiting, "Nothing waiting on anyone.", true)}

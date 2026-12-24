@@ -68,18 +68,36 @@ export function emailConfigured() {
 }
 
 export async function sendEmail(to: string[], subject: string, html: string, text: string): Promise<boolean> {
-  if (!emailConfigured() || to.length === 0) return false;
+  return (await sendEmailResult(to, subject, html, text)).ok;
+}
+
+// Same as sendEmail, with Resend's error message (used by the admin test email).
+export async function sendEmailResult(
+  to: string[],
+  subject: string,
+  html: string,
+  text: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!emailConfigured()) return { ok: false, error: "Email isn't set up: RESEND_API_KEY and HUB_EMAIL_FROM are needed" };
+  if (to.length === 0) return { ok: false, error: "No one to send to" };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
       body: JSON.stringify({ from: process.env.HUB_EMAIL_FROM, to, subject, html, text }),
     });
-    if (!res.ok) console.error("[email] resend failed", res.status, await res.text().catch(() => ""));
-    return res.ok;
+    if (res.ok) return { ok: true };
+    const body = await res.text().catch(() => "");
+    console.error("[email] resend failed", res.status, body);
+    let message = `Resend returned HTTP ${res.status}`;
+    try {
+      const j = JSON.parse(body) as { message?: string };
+      if (j.message) message = j.message;
+    } catch {}
+    return { ok: false, error: message };
   } catch (e) {
     console.error("[email] resend error", e);
-    return false;
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
 }
 
