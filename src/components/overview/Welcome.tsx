@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BarChart3, FileSignature, FolderOpen, MapPin, X } from "lucide-react";
+import { BarChart3, FileSignature, FolderOpen, MapPin, Receipt, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 // First-visit welcome on a client's Overview. Closing it is remembered on the
@@ -57,6 +57,12 @@ export function Welcome({ slug, clientName, hasLocal, canUpload, preview }: Welc
       icon: FileSignature,
       title: "Proposals & Agreements",
       text: "Read proposals and agreements, and accept them when you're ready.",
+    },
+    {
+      href: `/${slug}/billing`,
+      icon: Receipt,
+      title: "Billing",
+      text: "Your invoices and payments, with a copy of each invoice.",
     },
   ];
 
