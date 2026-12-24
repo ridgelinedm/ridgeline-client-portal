@@ -63,12 +63,13 @@ export default async function BillingPage(props: { params: Promise<{ workspace: 
   const adminInvoices: AdminInvoice[] = invoices.map(({ pdf_path, ...r }) => ({ ...r, has_pdf: Boolean(pdf_path) }));
 
   const card = "rounded-2xl border border-ash/60 bg-white p-5";
+  const tableCard = "relative mt-6 overflow-x-auto rounded-2xl border border-ash/60 bg-white";
   const th = "px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-zinc-500";
   const td = "px-3 py-2.5 align-middle";
   const empty = invoices.length === 0 && payments.length === 0;
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-6xl px-6 py-10">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
@@ -110,7 +111,7 @@ export default async function BillingPage(props: { params: Promise<{ workspace: 
             </div>
           </section>
 
-          <section className={`${card} mt-6 overflow-x-auto p-0`}>
+          <section className={tableCard}>
             <h2 className="px-5 pt-5 text-base font-semibold text-oxford">Invoices</h2>
             {invoices.length === 0 ? (
               <p className="px-5 py-6 text-sm text-zinc-500">No invoices yet.</p>
@@ -176,7 +177,7 @@ export default async function BillingPage(props: { params: Promise<{ workspace: 
             )}
           </section>
 
-          <section className={`${card} mt-6 overflow-x-auto p-0`}>
+          <section className={tableCard}>
             <h2 className="px-5 pt-5 text-base font-semibold text-oxford">Payments</h2>
             {payments.length === 0 ? (
               <p className="px-5 py-6 text-sm text-zinc-500">No payments recorded yet.</p>
