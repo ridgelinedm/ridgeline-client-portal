@@ -15,6 +15,7 @@ type Fields = {
   bq_dataset: string;
   brand_regex: string;
   client_uploads_enabled: boolean;
+  notify_clients: boolean;
 };
 
 const inputCls =
@@ -24,9 +25,11 @@ const btn = "rounded-lg px-3 py-2 text-sm font-medium disabled:opacity-50";
 export function SettingsForm({
   workspace,
   bqCredentials,
+  notices,
 }: {
   workspace: Fields & { id: string; slug: string };
   bqCredentials: boolean;
+  notices: { label: string; when: string }[];
 }) {
   const router = useRouter();
   const [f, setF] = useState<Fields>(workspace);
@@ -188,6 +191,37 @@ export function SettingsForm({
             </span>
           </span>
         </label>
+      </Section>
+
+      <Section title="Client emails">
+        <label className="flex items-start gap-3 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={f.notify_clients}
+            onChange={(e) => set("notify_clients", e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-rust"
+          />
+          <span>
+            <span className="font-medium text-oxford">Email this client when there’s something new</span>
+            <span className="mt-0.5 block text-xs text-zinc-500">
+              Sent each morning around 6 a.m. Eastern: a note when last month’s report is ready (in the first half of the month, once the month’s search data is in), and a list of files and links you added since the day before. Proposals and agreements are still emailed when you send them, whatever this is set to. Files this client uploads are emailed to you the same way.
+            </span>
+          </span>
+        </label>
+        <div className="sm:col-span-2">
+          <p className="text-xs font-medium text-zinc-600">Recent emails</p>
+          {notices.length === 0 ? (
+            <p className="mt-1 text-xs text-zinc-500">None sent yet.</p>
+          ) : (
+            <ul className="mt-1 space-y-0.5 text-xs text-zinc-600">
+              {notices.map((n, i) => (
+                <li key={i}>
+                  {n.label} <span className="text-zinc-500">· {n.when}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </Section>
 
       <div className="flex items-center gap-3">

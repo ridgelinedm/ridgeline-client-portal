@@ -7,6 +7,15 @@ import { SettingsForm } from "./SettingsForm";
 import { SetupChecklist, type SetupItem } from "./SetupChecklist";
 import { People, type Person } from "./People";
 import { isFresh, sectionId } from "@/lib/admin/sections";
+import { format, parseISO } from "date-fns";
+
+function noticeLabel(kind: string, period: string, recipients: number, items: number) {
+  const people = `${recipients} ${recipients === 1 ? "person" : "people"}`;
+  const files = `${items} ${items === 1 ? "file" : "files"}`;
+  if (kind === "monthly_report") return `${format(parseISO(`${period}-01`), "MMMM")} report ready, to ${people}`;
+  if (kind === "files_to_client") return `New files (${files}), to ${people}`;
+  return `Their uploads (${files}), to you`;
+}
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Client settings" };
@@ -17,21 +26,26 @@ export default async function ClientSettings(props: { params: Promise<{ workspac
   const admin = createAdminClient();
   const { data: ws } = await admin
     .from("workspaces")
-    .select("id, slug, name, gsc_property, ga4_property_id, ahrefs_domain, logo_url, bq_project, bq_dataset, brand_regex, client_uploads_enabled")
+    .select("id, slug, name, gsc_property, ga4_property_id, ahrefs_domain, logo_url, bq_project, bq_dataset, brand_regex, client_uploads_enabled, notify_clients")
     .eq("slug", slug)
     .maybeSingle();
   if (!ws) notFound();
 
   const latest = (table: string) =>
     admin.from(table).select("date").eq("workspace_id", ws.id).order("date", { ascending: false }).limit(1).maybeSingle();
-  const [gsc, ga4, ahrefs, { data: grids }, { data: scans }, { data: members }] = await Promise.all([
+  const [gsc, ga4, ahrefs, { data: grids }, { data: scans }, { data: members }, { data: noticeRows }] = await Promise.all([
     latest("gsc_device_daily"),
     latest("ga4_device_daily"),
     latest("ahrefs_domain_daily"),
     admin.from("local_grid_configs").select("id").eq("workspace_id", ws.id),
     admin.from("local_grid_scans").select("id").eq("workspace_id", ws.id).eq("status", "complete").limit(1),
     admin.from("workspace_members").select("user_id").eq("workspace_id", ws.id).eq("role", "client"),
+    admin.from("hub_notices").select("kind, period, recipients, items, sent_at").eq("workspace_id", ws.id).order("sent_at", { ascending: false }).limit(5),
   ]);
+  const notices = (noticeRows ?? []).map((n) => ({
+    label: noticeLabel(n.kind as string, n.period as string, n.recipients as number, n.items as number),
+    when: format(new Date(n.sent_at as string), "MMM d, yyyy"),
+  }));
   const people: Person[] = [];
   for (const m of members ?? []) {
     const { data } = await admin.auth.admin.getUserById(m.user_id);
@@ -116,8 +130,10 @@ export default async function ClientSettings(props: { params: Promise<{ workspac
           bq_dataset: ws.bq_dataset ?? "",
           brand_regex: ws.brand_regex ?? "",
           client_uploads_enabled: Boolean(ws.client_uploads_enabled),
+          notify_clients: ws.notify_clients !== false,
         }}
         bqCredentials={hasBigQueryCredentials()}
+        notices={notices}
       />
     </main>
   );
