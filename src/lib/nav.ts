@@ -37,7 +37,7 @@ export function workspaceNav(slug: string, isAdmin: boolean): NavSection[] {
           href: `${base}/agreements`,
           icon: "agreements",
         },
-        { label: "Billing", href: `${base}/billing`, icon: "billing", soon: true },
+        { label: "Billing", href: `${base}/billing`, icon: "billing" },
       ],
     },
   ];
