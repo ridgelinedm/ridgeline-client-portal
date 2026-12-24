@@ -84,7 +84,14 @@ export async function sendEmailResult(
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: process.env.HUB_EMAIL_FROM, to, subject, html, text }),
+      body: JSON.stringify({
+        from: process.env.HUB_EMAIL_FROM,
+        to,
+        subject,
+        html,
+        text,
+        ...(process.env.HUB_REPLY_TO ? { reply_to: process.env.HUB_REPLY_TO } : {}),
+      }),
     });
     if (res.ok) return { ok: true };
     const body = await res.text().catch(() => "");
@@ -143,10 +150,10 @@ export async function workspaceClientEmails(workspaceId: string): Promise<string
 }
 
 // Plain branded email body (inline styles; most mail clients ignore <style>).
-export function emailLayout(heading: string, paragraphs: string[], cta?: { label: string; href: string }) {
+export function emailLayout(heading: string, paragraphs: string[], cta?: { label: string; href: string }, footer?: string) {
   const body = paragraphs.map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.5;color:#01172F">${p}</p>`).join("");
   const button = cta
     ? `<p style="margin:22px 0"><a href="${cta.href}" style="background:#AF4319;color:#fff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:8px;display:inline-block">${escapeHtml(cta.label)}</a></p>`
     : "";
-  return `<!doctype html><html><body style="margin:0;background:#f7f8f6;font-family:Helvetica,Arial,sans-serif"><div style="max-width:560px;margin:0 auto;padding:32px 20px"><div style="background:#01172F;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0;font-weight:600;letter-spacing:.02em">Ridgeline Client Hub</div><div style="background:#fff;padding:24px 22px;border:1px solid #BAC1B8;border-top:0;border-radius:0 0 12px 12px"><h1 style="margin:0 0 16px;font-size:20px;color:#01172F">${escapeHtml(heading)}</h1>${body}${button}</div></div></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:#f7f8f6;font-family:Helvetica,Arial,sans-serif"><div style="max-width:560px;margin:0 auto;padding:32px 20px"><div style="background:#01172F;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0;font-weight:600;letter-spacing:.02em">Ridgeline Client Hub</div><div style="background:#fff;padding:24px 22px;border:1px solid #BAC1B8;border-top:0;border-radius:0 0 12px 12px"><h1 style="margin:0 0 16px;font-size:20px;color:#01172F">${escapeHtml(heading)}</h1>${body}${button}</div>${footer ? `<p style="margin:14px 4px 0;font-size:12px;line-height:1.5;color:#5b6573">${footer}</p>` : ""}</div></body></html>`;
 }

@@ -140,6 +140,7 @@ const patchSchema = z.object({
   logo_url: nullable,
   ...reportingFields,
   client_uploads_enabled: z.boolean().optional(),
+  notify_clients: z.boolean().optional(),
 });
 
 export async function PATCH(request: Request) {
