@@ -23,7 +23,7 @@ function Logo() {
         priority
         className="h-auto w-[168px]"
       />
-      <span className="mt-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-rust">
+      <span className="mt-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-rust-300">
         {PRODUCT_NAME}
       </span>
     </Link>

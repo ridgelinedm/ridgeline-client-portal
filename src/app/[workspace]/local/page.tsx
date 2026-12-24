@@ -20,9 +20,9 @@ const rank = (v: number | null) => (v == null ? "–" : v.toFixed(1));
 
 // Change from the previous scan. For ranks lower is better; for shares higher is.
 function Change({ cur, prev, kind }: { cur: number | null; prev: number | null | undefined; kind: "rank" | "share" }) {
-  if (cur == null || prev == null) return <span className="text-xs text-zinc-400">–</span>;
+  if (cur == null || prev == null) return <span className="text-xs text-zinc-500">–</span>;
   const diff = cur - prev;
-  if (Math.abs(diff) < (kind === "rank" ? 0.05 : 0.005)) return <span className="text-xs text-zinc-400">No change</span>;
+  if (Math.abs(diff) < (kind === "rank" ? 0.05 : 0.005)) return <span className="text-xs text-zinc-500">No change</span>;
   const good = kind === "rank" ? diff < 0 : diff > 0;
   const text = kind === "rank" ? `${diff > 0 ? "+" : ""}${diff.toFixed(1)}` : `${diff > 0 ? "+" : ""}${Math.round(diff * 100)} pts`;
   return (

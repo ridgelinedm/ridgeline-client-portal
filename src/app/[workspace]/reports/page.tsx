@@ -28,7 +28,7 @@ export default async function ReportsIndex(props: { params: Promise<{ workspace:
       <p className="mt-1 text-sm text-zinc-500">
         A one-page search summary for each month, ready to print or save as a PDF.
       </p>
-      {months.length === 0 && <p className="mt-8 text-sm text-zinc-500">No months with data yet.</p>}
+      {months.length === 0 && <p className="mt-8 text-sm text-zinc-500">Monthly reports appear here once search data has arrived for a month.</p>}
       {[...byYear.entries()].map(([year, ms]) => (
         <section key={year} className="mt-8">
           <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500">{year}</h2>
@@ -41,7 +41,7 @@ export default async function ReportsIndex(props: { params: Promise<{ workspace:
                 <span className="min-w-0">
                   <span className="block font-semibold text-oxford">
                     {format(parseISO(`${m.month}-01`), "MMMM")}
-                    {m.partial && <span className="ml-1.5 text-[10px] font-normal uppercase tracking-wide text-zinc-400">partial</span>}
+                    {m.partial && <span className="ml-1.5 text-[10px] font-normal uppercase tracking-wide text-zinc-500">partial</span>}
                   </span>
                   <span className="block text-xs text-zinc-500">
                     {m.clicks.toLocaleString()} clicks · {m.impressions.toLocaleString()} impressions

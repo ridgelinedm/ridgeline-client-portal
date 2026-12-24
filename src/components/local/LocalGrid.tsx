@@ -176,7 +176,7 @@ export function LocalGrid({
               {l.label}
             </li>
           ))}
-          <li className="text-zinc-400">North is up. The white ring marks the center of the grid.</li>
+          <li className="text-zinc-500">North is up. The white ring marks the center of the grid.</li>
         </ul>
       </div>
       <aside className="rounded-xl border border-ash/60 bg-white p-4" aria-live="polite">
@@ -210,7 +210,7 @@ export function LocalGrid({
                     key={`${r.rank}-${r.title}`}
                     className={`flex items-start gap-2 rounded-md px-2 py-1 ${me ? "bg-fern/10 font-medium text-oxford" : ""}`}
                   >
-                    <span className="w-6 shrink-0 text-right tabular-nums text-zinc-400">{r.rank}</span>
+                    <span className="w-6 shrink-0 text-right tabular-nums text-zinc-500">{r.rank}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{r.title}</span>
                       {(r.rating != null || r.category) && (

@@ -119,7 +119,7 @@ export default async function LocalSetup(props: {
                     <td className="py-1.5">{s.keyword}</td>
                     <td className={`py-1.5 ${statusCls[s.status]}`} title={s.error ?? undefined}>
                       {s.status === "pending" ? `Waiting (${s.points_done}/${s.points_total})` : s.status === "failed" ? "Failed" : "Done"}
-                      {s.mode === "live" && <span className="ml-1 text-xs text-zinc-400">live</span>}
+                      {s.mode === "live" && <span className="ml-1 text-xs text-zinc-500">live</span>}
                     </td>
                     <td className="py-1.5 text-right tabular-nums">{s.atrp != null ? s.atrp.toFixed(2) : "–"}</td>
                     <td className="py-1.5 text-right tabular-nums">${(s.cost_usd ?? 0).toFixed(3)}</td>

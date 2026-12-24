@@ -218,10 +218,20 @@ function Pager({
       <span>
         Page {page} of {totalPages}
       </span>
-      <Link href={href(Math.max(1, page - 1))} className={`${btn} ${page <= 1 ? disabled : ""}`}>
+      <Link
+        href={href(Math.max(1, page - 1))}
+        className={`${btn} ${page <= 1 ? disabled : ""}`}
+        aria-disabled={page <= 1 || undefined}
+        tabIndex={page <= 1 ? -1 : undefined}
+      >
         ← Prev
       </Link>
-      <Link href={href(Math.min(totalPages, page + 1))} className={`${btn} ${page >= totalPages ? disabled : ""}`}>
+      <Link
+        href={href(Math.min(totalPages, page + 1))}
+        className={`${btn} ${page >= totalPages ? disabled : ""}`}
+        aria-disabled={page >= totalPages || undefined}
+        tabIndex={page >= totalPages ? -1 : undefined}
+      >
         Next →
       </Link>
     </span>
@@ -279,7 +289,7 @@ function Cell({
       {d !== undefined && d !== 0 && (
         <div
           className={`text-xs ${
-            isGood ? "text-emerald-600" : isBad ? "text-red-600" : "text-zinc-400"
+            isGood ? "text-emerald-600" : isBad ? "text-red-600" : "text-zinc-500"
           }`}
         >
           {fmtPct(d)}

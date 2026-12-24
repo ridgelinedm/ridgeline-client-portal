@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { monthlyWindows } from "@/lib/month-windows";
+import { sectionId } from "@/lib/admin/sections";
 
 type Fields = {
   name: string;
@@ -201,7 +202,7 @@ export function SettingsForm({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="rounded-2xl border border-ash/60 bg-white p-5">
+    <fieldset id={sectionId(title)} className="scroll-mt-6 rounded-2xl border border-ash/60 bg-white p-5">
       <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</legend>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     </fieldset>

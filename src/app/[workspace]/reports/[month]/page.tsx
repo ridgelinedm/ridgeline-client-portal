@@ -127,7 +127,7 @@ export default async function MonthlyReport(props: { params: Promise<{ workspace
       <article className="flex flex-col gap-4">
         <header className="flex items-center justify-between gap-4 rounded-2xl bg-oxford px-6 py-5 text-white [print-color-adjust:exact]">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rust">Monthly search report</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rust-300">Monthly search report</p>
             <h1 className="mt-1 text-2xl font-semibold">{title}</h1>
             <p className="mt-0.5 text-sm text-ash">
               {workspace.name}
