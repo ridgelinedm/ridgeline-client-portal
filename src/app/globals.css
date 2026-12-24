@@ -28,6 +28,7 @@
   --color-rust: #af4319;
   --color-rust-700: #8e3614;
   --color-rust-50: #fbf1ec;
+  --color-rust-300: #e07a4f; /* Rust for small text on Oxford (6:1); plain Rust is 3.1:1 there */
   --color-fern: #65743a;
   --color-fern-50: #f2f4ec;
   --color-ash: #bac1b8;

@@ -41,7 +41,7 @@ export function renderWidget(
 // ─── Widgets ──────────────────────────────────────────────────────────────────
 
 function HealthScore({ data }: { data: DashboardData }) {
-  if (!data.health) return <Card>{emptyText("No health snapshot yet.")}</Card>;
+  if (!data.health) return <Card>{emptyText("Your site health score appears after the first daily update.")}</Card>;
   const s = data.health.health_score;
   return (
     <Card className="flex h-full flex-col">
@@ -51,7 +51,7 @@ function HealthScore({ data }: { data: DashboardData }) {
       >
         {s}
       </div>
-      <div className="mt-1 text-xs text-zinc-400">out of 100</div>
+      <div className="mt-1 text-xs text-zinc-500">out of 100</div>
       <p className="mt-auto pt-6 text-xs text-zinc-500">
         Weighted blend of 30-day click, impression, position, and conversion
         trends vs. the prior 30 days.
@@ -62,7 +62,7 @@ function HealthScore({ data }: { data: DashboardData }) {
 
 function KpiGrid({ data }: { data: DashboardData }) {
   const h = data.health;
-  if (!h) return <Card>{emptyText("No metrics yet.")}</Card>;
+  if (!h) return <Card>{emptyText("Your search and traffic numbers appear after the first daily update.")}</Card>;
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Stat label="Clicks" value={h.clicks_30d} prev={h.clicks_prev_30d} />
@@ -101,7 +101,7 @@ function TrafficTrend({ data, color }: { data: DashboardData; color: string }) {
       <Label>Traffic trend · clicks/day (90d)</Label>
       <div className="mt-3">
         {data.series.length === 0 ? (
-          emptyText("No trend data yet.")
+          emptyText("The trend chart fills in as daily data arrives.")
         ) : (
           <Sparkline data={data.series} color={color} height={150} />
         )}
@@ -117,13 +117,13 @@ function TopMovers({ data }: { data: DashboardData }) {
         title="Top winners"
         subtitle="Biggest click gains this period"
         rows={data.winners}
-        empty="No upward movers yet."
+        empty="No searches moved up noticeably in this period."
       />
       <MoverList
         title="Top losers"
         subtitle="Biggest click drops this period"
         rows={data.losers}
-        empty="No downward movers yet."
+        empty="No searches moved down noticeably in this period."
       />
     </div>
   );
@@ -134,7 +134,7 @@ function TopQueries({ data }: { data: DashboardData }) {
     <Card>
       <Label>Top queries</Label>
       {data.topQueries.length === 0 ? (
-        <div className="mt-3">{emptyText("No query data yet.")}</div>
+        <div className="mt-3">{emptyText("Search terms appear once Search Console data arrives.")}</div>
       ) : (
         <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800">
           {data.topQueries.map((q) => (
@@ -145,7 +145,7 @@ function TopQueries({ data }: { data: DashboardData }) {
               <span className="flex-1 truncate" title={q.query}>
                 {q.query}
               </span>
-              <span className="text-zinc-400 tabular-nums">
+              <span className="text-zinc-500 tabular-nums">
                 {compact(q.impressions)} impr
               </span>
               <span className="w-16 text-right font-medium tabular-nums">
@@ -164,11 +164,11 @@ function TopPages({ data }: { data: DashboardData }) {
     <Card>
       <Label>Top pages by organic traffic (Ahrefs)</Label>
       {data.topPages.length === 0 ? (
-        <div className="mt-3">{emptyText("No Ahrefs page data yet.")}</div>
+        <div className="mt-3">{emptyText("Top pages appear once Ahrefs data arrives.")}</div>
       ) : (
         <ul className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800">
-          {data.topPages.slice(0, 8).map((p) => (
-            <li key={p.page} className="flex items-center gap-3 py-2 text-sm">
+          {data.topPages.slice(0, 8).map((p, i) => (
+            <li key={`${i}-${p.page}`} className="flex items-center gap-3 py-2 text-sm">
               <span className="flex-1 truncate" title={p.page}>
                 {p.page}
               </span>
@@ -286,7 +286,7 @@ function MoverList({
                 <span className="flex-1 truncate" title={r.query}>
                   {r.query}
                 </span>
-                <span className="text-zinc-400 tabular-nums">
+                <span className="text-zinc-500 tabular-nums">
                   {fmtNum(r.prior)} → {fmtNum(r.current)}
                 </span>
                 <span

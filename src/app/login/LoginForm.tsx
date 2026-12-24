@@ -56,7 +56,7 @@ export function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@company.com"
-          className="mt-1.5 w-full rounded-lg border border-ash bg-white px-3 py-2.5 text-sm text-oxford outline-none placeholder:text-zinc-400 focus:border-oxford focus:ring-2 focus:ring-oxford/10"
+          className="mt-1.5 w-full rounded-lg border border-ash bg-white px-3 py-2.5 text-sm text-oxford outline-none placeholder:text-zinc-500 focus:border-oxford focus:ring-2 focus:ring-oxford/10"
         />
       </label>
       <button

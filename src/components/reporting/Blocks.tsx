@@ -32,7 +32,7 @@ export function Delta({
   label?: string;
 }) {
   if (prev == null || (prev === 0 && cur === 0)) {
-    return <span className="text-xs text-zinc-400">{label ? `– ${label}` : "–"}</span>;
+    return <span className="text-xs text-zinc-500">{label ? `– ${label}` : "–"}</span>;
   }
   let text: string;
   let good: boolean;
@@ -40,15 +40,15 @@ export function Delta({
     const diff = cur - prev;
     good = diff < 0;
     text = `${diff > 0 ? "+" : ""}${diff.toFixed(1)}`;
-    if (Math.abs(diff) < 0.05) return <span className="text-xs text-zinc-400">No change {label}</span>;
+    if (Math.abs(diff) < 0.05) return <span className="text-xs text-zinc-500">No change {label}</span>;
   } else if (metric === "ctr") {
     const pts = (cur - prev) * 100;
     good = pts > 0;
     text = `${pts > 0 ? "+" : ""}${pts.toFixed(2)} pts`;
-    if (Math.abs(pts) < 0.005) return <span className="text-xs text-zinc-400">No change {label}</span>;
+    if (Math.abs(pts) < 0.005) return <span className="text-xs text-zinc-500">No change {label}</span>;
   } else {
     const d = delta(cur, prev);
-    if (d === 0) return <span className="text-xs text-zinc-400">No change {label}</span>;
+    if (d === 0) return <span className="text-xs text-zinc-500">No change {label}</span>;
     good = d > 0;
     text = prev === 0 ? "New" : fmtPct(d);
   }
@@ -213,7 +213,7 @@ export function BrandSplitCard({
             </td>
             <td className="py-2 text-right tabular-nums text-zinc-500">{un.clicks.toLocaleString()}</td>
             <td className="py-2 text-right tabular-nums text-zinc-500">{un.impressions.toLocaleString()}</td>
-            <td className="py-2 text-right text-zinc-400">–</td>
+            <td className="py-2 text-right text-zinc-500">–</td>
           </tr>
         </tbody>
       </table>

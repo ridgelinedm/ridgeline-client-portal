@@ -241,7 +241,7 @@ export function OnboardingForm() {
                 Skip — view dashboard
               </Link>
               {!canBackfill && (
-                <span className="text-xs text-zinc-400">
+                <span className="text-xs text-zinc-500">
                   Add a GSC or GA4 source to enable backfill
                 </span>
               )}
@@ -438,12 +438,12 @@ function Field({
 }) {
   return (
     <label className="block text-sm">
-      <span className="text-zinc-600 dark:text-zinc-400">
+      <span className="text-zinc-600 dark:text-zinc-500">
         {label}
         {required && <span className="text-red-500"> *</span>}
       </span>
       <div className="mt-1">{children}</div>
-      {hint && <span className="mt-1 block text-xs text-zinc-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-zinc-500">{hint}</span>}
     </label>
   );
 }

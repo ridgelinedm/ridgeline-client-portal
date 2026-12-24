@@ -6,7 +6,8 @@ import { createClient } from "@supabase/supabase-js";
 //
 // Authorized importers (keep this list current; audit any addition):
 //   - src/app/api/cron/refresh/route.ts   (daily refresh loop)
-//   - src/app/api/admin/*                 (backfill, recompute-health, workspaces, bigquery/check)
+//   - src/app/api/admin/*                 (backfill, recompute-health, workspaces, bigquery/check,
+//                                          members, email-test, local/*)
 //   - src/app/admin/*                     (agency dashboard pages, client settings)
 //   - src/lib/auth/admin.ts               (agencyScopedClient — gates on isAgencyAdmin first)
 //   - src/lib/files.ts + src/app/api/[workspace]/files/*

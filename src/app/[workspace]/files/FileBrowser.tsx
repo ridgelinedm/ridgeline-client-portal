@@ -200,7 +200,7 @@ export function FileBrowser({
       >
         {isUploads ? <FolderInput className="h-4 w-4 shrink-0" strokeWidth={1.75} /> : <Folder className="h-4 w-4 shrink-0" strokeWidth={1.75} />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        <span className={`text-xs ${active ? "text-ash" : "text-zinc-400"}`}>{count}</span>
+        <span className={`text-xs ${active ? "text-ash" : "text-zinc-500"}`}>{count}</span>
       </Link>
     );
   };
@@ -281,7 +281,7 @@ export function FileBrowser({
               : "Upload files here to share them with Ridgeline."}
           </p>
         )}
-        {canUpload && <p className="mt-1 text-xs text-zinc-400">Drag files here or use Upload. Up to 50 MB each.</p>}
+        {canUpload && <p className="mt-1 text-xs text-zinc-500">Drag files here or use Upload. Up to 50 MB each.</p>}
 
         {uploads.length > 0 && (
           <ul className="mt-3 flex flex-col gap-1 rounded-lg bg-paper p-3 text-xs">
@@ -352,7 +352,7 @@ export function FileBrowser({
           })}
           {items.length === 0 && (
             <li className="py-10 text-center text-sm text-zinc-500">
-              {canUpload ? "Nothing here yet. Drag files in to upload them." : "Nothing here yet."}
+              {canUpload ? "Nothing here yet. Drag files in to upload them." : "Nothing here yet. Files shared with you will show up here."}
             </li>
           )}
         </ul>

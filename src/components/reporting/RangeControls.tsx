@@ -52,7 +52,7 @@ export function RangeControls({
           aria-label="Start date"
           className={`bg-transparent py-0.5 text-xs ${range.preset === "custom" ? "font-semibold text-oxford" : "text-zinc-600"}`}
         />
-        <span className="text-xs text-zinc-400">to</span>
+        <span className="text-xs text-zinc-500">to</span>
         <input
           type="date"
           name="end"

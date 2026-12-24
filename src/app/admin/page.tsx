@@ -175,7 +175,7 @@ export default async function AdminGrid(props: {
             {dfsSpend > 0 && ` · DataForSEO this month: $${dfsSpend.toFixed(2)}`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <form action="/admin" className="relative">
             {/* Preserve other filters across search */}
             {filters.tag && <input type="hidden" name="tag" value={filters.tag} />}
@@ -183,12 +183,13 @@ export default async function AdminGrid(props: {
               <input type="hidden" name="range" value={filters.range} />
             )}
             {filters.fav && <input type="hidden" name="fav" value="1" />}
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-zinc-500" />
             <input
               name="q"
               defaultValue={filters.q}
               placeholder="Search clients"
-              className="w-48 rounded-lg border border-zinc-200 bg-white py-1.5 pl-8 pr-3 text-sm outline-none focus:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950"
+              aria-label="Search clients"
+              className="w-40 rounded-lg border border-zinc-200 bg-white py-1.5 pl-8 pr-3 text-sm outline-none focus:border-zinc-400 sm:w-48 dark:border-zinc-800 dark:bg-zinc-950"
             />
           </form>
           <Link
@@ -237,7 +238,7 @@ export default async function AdminGrid(props: {
             className={`rounded-full border px-3 py-1 text-xs ${
               filters.tag === t
                 ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900"
-                : "border-zinc-200 text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-400"
+                : "border-zinc-200 text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-500"
             }`}
           >
             {t}
@@ -316,7 +317,7 @@ export default async function AdminGrid(props: {
                     {c.tags.map((t) => (
                       <span
                         key={t}
-                        className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:bg-zinc-900"
+                        className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-600 dark:bg-zinc-900"
                       >
                         {t}
                       </span>

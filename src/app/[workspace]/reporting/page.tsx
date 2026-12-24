@@ -142,7 +142,7 @@ export default async function ReportingPage(props: {
                         <Link href={`/${slug}/reports/${m.month}`} className="hover:text-rust hover:underline">
                           {format(parseISO(`${m.month}-01`), "MMM yyyy")}
                         </Link>
-                        {m.partial && <span className="ml-1.5 text-[10px] uppercase tracking-wide text-zinc-400">partial</span>}
+                        {m.partial && <span className="ml-1.5 text-[10px] uppercase tracking-wide text-zinc-500">partial</span>}
                       </td>
                       {(["clicks", "impressions", "ctr", "position"] as const).map((k) => (
                         <td key={k} className="py-2 text-right tabular-nums">

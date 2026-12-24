@@ -108,7 +108,7 @@ export function LayoutEditor({
         </h2>
         <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl border border-dashed border-zinc-300 p-3 dark:border-zinc-700">
           {widgets.length === 0 ? (
-            <p className="col-span-3 py-6 text-center text-sm text-zinc-400">
+            <p className="col-span-3 py-6 text-center text-sm text-zinc-500">
               Empty — add widgets below.
             </p>
           ) : (
@@ -158,7 +158,7 @@ export function LayoutEditor({
               }`}
             >
               <GripVertical
-                className="h-4 w-4 shrink-0 cursor-grab text-zinc-400"
+                className="h-4 w-4 shrink-0 cursor-grab text-zinc-500"
                 aria-hidden
               />
               <div className="min-w-0 flex-1">

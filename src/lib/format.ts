@@ -35,8 +35,8 @@ export function healthColor(score: number): string {
 export function deltaColor(d: number, invert = false): string {
   const isGood = invert ? d < 0 : d > 0;
   const isBad = invert ? d > 0 : d < 0;
-  if (d === 0) return "text-zinc-400";
+  if (d === 0) return "text-zinc-500";
   if (isGood) return "text-emerald-600 dark:text-emerald-400";
   if (isBad) return "text-red-600 dark:text-red-400";
-  return "text-zinc-400";
+  return "text-zinc-500";
 }

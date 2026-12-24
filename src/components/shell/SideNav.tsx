@@ -87,7 +87,7 @@ export function SideNav({ sections }: { sections: NavSection[] }) {
                     />
                     <span className="flex-1">{item.label}</span>
                     {item.soon && (
-                      <span className="rounded-full border border-white/15 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-ash/70">
+                      <span className="rounded-full border border-white/15 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-ash">
                         Soon
                       </span>
                     )}
