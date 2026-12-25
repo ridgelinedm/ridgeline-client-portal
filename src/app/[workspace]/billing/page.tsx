@@ -1,3 +1,4 @@
+import { MetricTip } from "@/components/MetricTip";
 import { notFound } from "next/navigation";
 import { format, parseISO, subYears } from "date-fns";
 import { Download, FileText, Receipt } from "lucide-react";
@@ -95,18 +96,18 @@ export default async function BillingPage(props: { params: Promise<{ workspace: 
         <>
           <section className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Summary">
             <div className={card}>
-              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Open balance</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500"><MetricTip term="openBalance">Open balance</MetricTip></p>
               <p className="mt-1 text-2xl font-semibold text-oxford">{formatMoney(openTotal)}</p>
             </div>
             <div className={card}>
-              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Overdue</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500"><MetricTip term="overdue">Overdue</MetricTip></p>
               <p className={`mt-1 text-2xl font-semibold ${overdue.length ? "text-rust" : "text-oxford"}`}>{formatMoney(overdueTotal)}</p>
               <p className="text-xs text-zinc-500">
                 {overdue.length} invoice{overdue.length === 1 ? "" : "s"}
               </p>
             </div>
             <div className={card}>
-              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Paid in the last 12 months</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500"><MetricTip term="paidYear">Paid in the last 12 months</MetricTip></p>
               <p className="mt-1 text-2xl font-semibold text-oxford">{formatMoney(paidYear)}</p>
             </div>
           </section>
@@ -122,8 +123,8 @@ export default async function BillingPage(props: { params: Promise<{ workspace: 
                     <th className={th}>Invoice</th>
                     <th className={th}>Date</th>
                     <th className={th}>Due</th>
-                    <th className={`${th} text-right`}>Amount</th>
-                    <th className={`${th} text-right`}>Balance</th>
+                    <th className={`${th} text-right`}><MetricTip term="amount">Amount</MetricTip></th>
+                    <th className={`${th} text-right`}><MetricTip term="balance">Balance</MetricTip></th>
                     <th className={th}>Status</th>
                     <th className={th}>
                       <span className="sr-only">PDF</span>

@@ -1,3 +1,4 @@
+import { MetricTip } from "@/components/MetricTip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format, parseISO } from "date-fns";
@@ -6,7 +7,7 @@ import { agencyScopedClient, isAgencyAdmin } from "@/lib/auth/admin";
 import { loadLocalView } from "@/lib/local/data";
 import { spacingMiles } from "@/lib/local/geo";
 import type { GridScan } from "@/lib/local/types";
-import { card } from "@/components/reporting/Blocks";
+import { TipHead, card } from "@/components/reporting/Blocks";
 import { LocalGrid } from "@/components/local/LocalGrid";
 import { LocalTrend } from "@/components/local/LocalTrend";
 import { ParamSelect } from "@/components/local/ParamSelect";
@@ -161,13 +162,15 @@ export default async function LocalPage(props: {
 
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { label: "Average rank", hint: "Where the business appeared", value: rank(scan.arp), change: <Change cur={scan.arp} prev={prev?.arp} kind="rank" /> },
-              { label: "Average rank, all points", hint: "Counting not found as 21", value: rank(scan.atrp), change: <Change cur={scan.atrp} prev={prev?.atrp} kind="rank" /> },
-              { label: "Share of local voice", hint: "Points ranking in the top 3", value: pct(scan.solv), change: <Change cur={scan.solv} prev={prev?.solv} kind="share" /> },
-              { label: "Found", hint: `In the top 20 at ${scan.found ?? 0} of ${scan.points_total} points`, value: pct(scan.found_pct), change: <Change cur={scan.found_pct} prev={prev?.found_pct} kind="share" /> },
+              { label: "Average rank", term: "localRank" as const, hint: "Where the business appeared", value: rank(scan.arp), change: <Change cur={scan.arp} prev={prev?.arp} kind="rank" /> },
+              { label: "Average rank, all points", term: "localRankAll" as const, hint: "Counting not found as 21", value: rank(scan.atrp), change: <Change cur={scan.atrp} prev={prev?.atrp} kind="rank" /> },
+              { label: "Share of local voice", term: "solv" as const, hint: "Points ranking in the top 3", value: pct(scan.solv), change: <Change cur={scan.solv} prev={prev?.solv} kind="share" /> },
+              { label: "Found", term: "found" as const, hint: `In the top 20 at ${scan.found ?? 0} of ${scan.points_total} points`, value: pct(scan.found_pct), change: <Change cur={scan.found_pct} prev={prev?.found_pct} kind="share" /> },
             ].map((m) => (
               <div key={m.label} className={card}>
-                <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">{m.label}</div>
+                <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                  <MetricTip term={m.term}>{m.label}</MetricTip>
+                </div>
                 <div className="mt-1 text-2xl font-semibold tabular-nums text-oxford">{m.value}</div>
                 <div className="text-xs text-zinc-500">{m.hint}</div>
                 <div className="mt-1">{m.change}</div>
@@ -203,9 +206,9 @@ export default async function LocalPage(props: {
                   <thead className="text-left text-xs text-zinc-500">
                     <tr>
                       <th className="py-1.5 pr-2 font-medium">Business</th>
-                      <th className="px-2 py-1.5 text-right font-medium" title="Average rank where found">Avg rank</th>
-                      <th className="px-2 py-1.5 text-right font-medium" title="Share of points in the top 3">SoLV</th>
-                      <th className="py-1.5 pl-2 text-right font-medium">Found</th>
+                      <th className="px-2 py-1.5 text-right font-medium"><TipHead term="localRank">Avg rank</TipHead></th>
+                      <th className="px-2 py-1.5 text-right font-medium"><TipHead term="solv">SoLV</TipHead></th>
+                      <th className="py-1.5 pl-2 text-right font-medium"><TipHead term="found">Found</TipHead></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ash/40">

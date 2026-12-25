@@ -18,7 +18,7 @@ import {
 import { buildTrend } from "@/lib/reporting/trend";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { RangeControls } from "@/components/reporting/RangeControls";
-import { BrandSplitCard, DataSourceNote, Delta, KpiRow, card, niceDate } from "@/components/reporting/Blocks";
+import { BrandSplitCard, DataSourceNote, Delta, KpiRow, TipHead, card, niceDate } from "@/components/reporting/Blocks";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Reporting" };
@@ -127,10 +127,10 @@ export default async function ReportingPage(props: {
               <thead className="sticky top-0 bg-white text-left text-xs uppercase tracking-wide text-zinc-500">
                 <tr>
                   <th className="pb-2 font-medium">Month</th>
-                  <th className="pb-2 text-right font-medium">Clicks</th>
-                  <th className="pb-2 text-right font-medium">Impressions</th>
-                  <th className="pb-2 text-right font-medium">CTR</th>
-                  <th className="pb-2 text-right font-medium">Position</th>
+                  <th className="pb-2 text-right font-medium"><TipHead term="clicks">Clicks</TipHead></th>
+                  <th className="pb-2 text-right font-medium"><TipHead term="impressions">Impressions</TipHead></th>
+                  <th className="pb-2 text-right font-medium"><TipHead term="ctr">CTR</TipHead></th>
+                  <th className="pb-2 text-right font-medium"><TipHead term="position">Position</TipHead></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">

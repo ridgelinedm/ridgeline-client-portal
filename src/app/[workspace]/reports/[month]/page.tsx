@@ -1,3 +1,4 @@
+import { MetricTip } from "@/components/MetricTip";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +15,7 @@ import {
 } from "@/lib/reporting/data";
 import { buildTrend } from "@/lib/reporting/trend";
 import { TrendChart } from "@/components/charts/TrendChart";
-import { BrandSplitCard, DataSourceNote, Delta, KpiRow, card, niceDate } from "@/components/reporting/Blocks";
+import { BrandSplitCard, DataSourceNote, Delta, KpiRow, TipHead, card, niceDate } from "@/components/reporting/Blocks";
 import { PrintButton } from "@/components/reporting/PrintButton";
 
 export const dynamic = "force-dynamic";
@@ -186,7 +187,7 @@ export default async function MonthlyReport(props: { params: Promise<{ workspace
               <p className="mt-0.5 text-xs text-zinc-500">As of {niceDate(ahrefsNow.date)}</p>
               <dl className="mt-4 grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-zinc-500">Domain Rating</dt>
+                  <dt className="text-xs uppercase tracking-wide text-zinc-500"><MetricTip term="domainRating">Domain Rating</MetricTip></dt>
                   <dd className="mt-1 text-2xl font-semibold tabular-nums">{Number(ahrefsNow.domain_rating).toFixed(0)}</dd>
                   {ahrefsPrev && ahrefsPrev.date !== ahrefsNow.date && (
                     <dd className="text-xs text-zinc-500">
@@ -195,7 +196,7 @@ export default async function MonthlyReport(props: { params: Promise<{ workspace
                   )}
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-zinc-500">Referring domains</dt>
+                  <dt className="text-xs uppercase tracking-wide text-zinc-500"><MetricTip term="refdomains">Referring domains</MetricTip></dt>
                   <dd className="mt-1 text-2xl font-semibold tabular-nums">{Number(ahrefsNow.refdomains).toLocaleString()}</dd>
                   {ahrefsPrev && ahrefsPrev.date !== ahrefsNow.date && (
                     <dd className="text-xs text-zinc-500">
@@ -232,8 +233,8 @@ function TopTable({
         <thead className="text-left text-xs uppercase tracking-wide text-zinc-500">
           <tr>
             <th className="pb-2 font-medium">{title.replace("Top ", "")}</th>
-            <th className="w-16 pb-2 text-right font-medium">Clicks</th>
-            <th className="w-20 pb-2 text-right font-medium">Impr.</th>
+            <th className="w-20 pb-2 text-right font-medium"><TipHead term="clicks">Clicks</TipHead></th>
+            <th className="w-20 pb-2 text-right font-medium"><TipHead term="impressions">Impr.</TipHead></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100">
