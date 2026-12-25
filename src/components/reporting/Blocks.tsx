@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Database } from "lucide-react";
+import { MetricTip } from "@/components/MetricTip";
+import type { GlossaryKey } from "@/lib/glossary";
 import { format, parseISO, subDays } from "date-fns";
 import { delta, fmtPct } from "@/lib/format";
 import {
@@ -84,7 +86,9 @@ export function KpiRow({
       {METRICS.map((m) => {
         const body = (
           <>
-            <div className="text-xs font-medium uppercase tracking-wide text-zinc-500">{m.label}</div>
+            <div className="relative z-10 w-fit text-xs font-medium uppercase tracking-wide text-zinc-500">
+              <MetricTip term={m.key}>{m.label}</MetricTip>
+            </div>
             <div className="mt-1 text-2xl font-semibold tabular-nums text-oxford">
               {fmtMetric(metricValue(cur, m.key), m.key)}
             </div>
@@ -109,10 +113,17 @@ export function KpiRow({
           </>
         );
         const cls = `${card} block ${selected === m.key ? "border-t-4 border-t-oxford" : ""}`;
+        // The whole card is clickable through a stretched link, so the
+        // tooltip button isn't nested inside the link.
         return metricHref ? (
-          <Link key={m.key} href={metricHref(m.key)} className={`${cls} transition-colors hover:border-oxford/40`}>
+          <div key={m.key} className={`${cls} relative transition-colors hover:border-oxford/40`}>
+            <Link
+              href={metricHref(m.key)}
+              aria-label={`Show the ${m.label} chart`}
+              className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-rust"
+            />
             {body}
-          </Link>
+          </div>
         ) : (
           <div key={m.key} className={cls}>
             {body}
@@ -183,9 +194,9 @@ export function BrandSplitCard({
         <thead className="text-left text-xs uppercase tracking-wide text-zinc-500">
           <tr>
             <th className="pb-2 font-medium">Type</th>
-            <th className="pb-2 text-right font-medium">Clicks</th>
-            <th className="pb-2 text-right font-medium">Impressions</th>
-            <th className="pb-2 text-right font-medium">Queries</th>
+            <th className="pb-2 text-right font-medium"><TipHead term="clicks">Clicks</TipHead></th>
+            <th className="pb-2 text-right font-medium"><TipHead term="impressions">Impressions</TipHead></th>
+            <th className="pb-2 text-right font-medium"><TipHead term="queries">Queries</TipHead></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100">
@@ -200,6 +211,7 @@ export function BrandSplitCard({
                 ) : (
                   r.label
                 )}
+                <MetricTip term={r.key} name={r.label} className="ml-1 align-middle" />
               </td>
               <td className="py-2 text-right tabular-nums">{r.clicks.toLocaleString()}</td>
               <td className="py-2 text-right tabular-nums">{r.impressions.toLocaleString()}</td>
@@ -209,7 +221,7 @@ export function BrandSplitCard({
           <tr>
             <td className="py-2 text-zinc-500">
               <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-ash" aria-hidden />
-              Anonymized
+              <MetricTip term="anonymized">Anonymized</MetricTip>
             </td>
             <td className="py-2 text-right tabular-nums text-zinc-500">{un.clicks.toLocaleString()}</td>
             <td className="py-2 text-right tabular-nums text-zinc-500">{un.impressions.toLocaleString()}</td>
@@ -221,5 +233,14 @@ export function BrandSplitCard({
         Anonymized covers searches Google doesn’t share the query text for, so they can’t be sorted into either group.
       </p>
     </div>
+  );
+}
+
+// A table header label with its tooltip.
+export function TipHead({ term, children }: { term: GlossaryKey; children: string }) {
+  return (
+    <MetricTip term={term}>
+      {children}
+    </MetricTip>
   );
 }

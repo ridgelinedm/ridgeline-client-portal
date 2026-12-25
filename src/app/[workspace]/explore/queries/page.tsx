@@ -1,3 +1,5 @@
+import { MetricTip } from "@/components/MetricTip";
+import type { GlossaryKey } from "@/lib/glossary";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { agencyScopedClient } from "@/lib/auth/admin";
@@ -169,10 +171,10 @@ export default async function QueriesExplorer(props: {
           <thead className="bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500 dark:bg-zinc-900">
             <tr>
               <SortHeader label="Query" col="query" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} />
-              <SortHeader label="Clicks" col="clicks" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
-              <SortHeader label="Impressions" col="impressions" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
-              <SortHeader label="CTR" col="ctr" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
-              <SortHeader label="Avg position" col="position" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
+              <SortHeader tip="clicks" label="Clicks" col="clicks" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
+              <SortHeader tip="impressions" label="Impressions" col="impressions" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
+              <SortHeader tip="ctr" label="CTR" col="ctr" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
+              <SortHeader tip="position" label="Avg position" col="position" slug={slug} params={baseParams} sortKey={sortKey} sortDir={sortDir} align="right" />
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -254,6 +256,7 @@ function Pager({
 
 function SortHeader({
   label,
+  tip,
   col,
   slug,
   params,
@@ -262,6 +265,7 @@ function SortHeader({
   align = "left",
 }: {
   label: string;
+  tip?: GlossaryKey;
   col: SortKey;
   slug: string;
   params: Params;
@@ -276,12 +280,15 @@ function SortHeader({
   const arrow = isActive ? (sortDir === "desc" ? "↓" : "↑") : "";
   return (
     <th className={`px-3 py-2 font-medium ${align === "right" ? "text-right" : ""}`}>
-      <Link
-        href={`/${slug}/explore/queries?${qs}`}
-        className="hover:text-zinc-700 dark:hover:text-zinc-300"
-      >
-        {label} {arrow}
-      </Link>
+      <span className={`inline-flex items-center gap-1 ${align === "right" ? "justify-end" : ""}`}>
+        <Link
+          href={`/${slug}/explore/queries?${qs}`}
+          className="hover:text-zinc-700 dark:hover:text-zinc-300"
+        >
+          {label} {arrow}
+          </Link>
+        {tip && <MetricTip term={tip} name={label} />}
+      </span>
     </th>
   );
 }

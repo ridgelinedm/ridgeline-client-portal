@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Sparkline } from "@/components/charts/Sparkline";
+import { MetricTip } from "@/components/MetricTip";
+import type { GlossaryKey } from "@/lib/glossary";
 import {
   delta,
   fmtPct,
@@ -45,7 +47,7 @@ function HealthScore({ data }: { data: DashboardData }) {
   const s = data.health.health_score;
   return (
     <Card className="flex h-full flex-col">
-      <Label>Health Score</Label>
+      <Label><MetricTip term="healthScore">Health Score</MetricTip></Label>
       <div
         className={`mt-2 text-6xl font-semibold tabular-nums ${healthColor(s)}`}
       >
@@ -65,19 +67,22 @@ function KpiGrid({ data }: { data: DashboardData }) {
   if (!h) return <Card>{emptyText("Your search and traffic numbers appear after the first daily update.")}</Card>;
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Stat label="Clicks" value={h.clicks_30d} prev={h.clicks_prev_30d} />
+      <Stat term="clicks" label="Clicks" value={h.clicks_30d} prev={h.clicks_prev_30d} />
       <Stat
+        term="impressions"
         label="Impressions"
         value={h.impressions_30d}
         prev={h.impressions_prev_30d}
       />
-      <Stat label="Sessions" value={h.sessions_30d} prev={h.sessions_prev_30d} />
+      <Stat term="sessions" label="Sessions" value={h.sessions_30d} prev={h.sessions_prev_30d} />
       <Stat
+        term="conversions"
         label="Conversions"
         value={h.conversions_30d}
         prev={h.conversions_prev_30d}
       />
       <Stat
+        term="position"
         label="Avg position"
         value={h.avg_position_30d}
         prev={h.avg_position_prev_30d}
@@ -85,12 +90,13 @@ function KpiGrid({ data }: { data: DashboardData }) {
         invertDelta
       />
       <Stat
+        term="domainRating"
         label="Domain rating"
         value={h.domain_rating}
         fmt={(n) => n.toFixed(0)}
       />
-      <Stat label="Referring domains" value={h.refdomains} />
-      <Stat label="Org. traffic" value={h.org_traffic} />
+      <Stat term="refdomains" label="Referring domains" value={h.refdomains} />
+      <Stat term="orgTraffic" label="Org. traffic" value={h.org_traffic} />
     </div>
   );
 }
@@ -230,12 +236,14 @@ function emptyText(text: string) {
 
 function Stat({
   label,
+  term,
   value,
   prev,
   fmt = fmtNum,
   invertDelta = false,
 }: {
   label: string;
+  term: GlossaryKey;
   value: number;
   prev?: number;
   fmt?: (n: number) => string;
@@ -245,7 +253,7 @@ function Stat({
   return (
     <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
       <div className="text-xs uppercase tracking-wide text-zinc-500">
-        {label}
+        <MetricTip term={term}>{label}</MetricTip>
       </div>
       <div className="mt-1 text-2xl font-semibold tabular-nums">{fmt(value)}</div>
       {d !== undefined && (
